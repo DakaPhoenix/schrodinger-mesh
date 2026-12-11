@@ -2,6 +2,11 @@
 
 All notable changes to `schrodinger-mesh` are documented in this file.
 
+## [1.0.1] - 2026-12-11
+
+### Added
+- `web-risk/`: Interactive 5-act Risk Dossier & Reproducible Exploit Theater (`https://risk.dakaphx.cloud/`) featuring live `P1`-`P6` attack replay, 22 hoverable forensic glossary tooltips with primary CVE/CWE citations (BLASTPASS `CVE-2023-4863`, Electron `CVE-2026-102674`/`102677`, Element `CVE-2026-119407`, Synapse `CVE-2025-30355`, `matrix-js-sdk` `CVE-2022-39250`, Cloudflare ReDoS, PortSwigger HTTP Desync), live 60s quorum telemetry, 31-entry closure filter, and measured Past-vs-Present comparison.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

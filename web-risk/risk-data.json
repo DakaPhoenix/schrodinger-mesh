@@ -1,0 +1,353 @@
+{
+  "schema": "risk-dossier-v1.0.1",
+  "generatedAt": "2026-12-11T21:55:00Z",
+  "publicTrial": {
+    "schrodingerRepo": "https://github.com/DakaPhoenix/schrodinger-mesh",
+    "schrodingerRelease": "https://github.com/DakaPhoenix/schrodinger-mesh/releases/tag/v1.0.1",
+    "beeperRepo": "https://github.com/DakaPhoenix/daka-beeper",
+    "beeperRelease": "https://github.com/DakaPhoenix/daka-beeper/releases/tag/v1.0.1",
+    "arenaUrl": "https://mdm.dakaphx.cloud/arena/"
+  },
+  "pastVsPresent": [
+    {
+      "metric": "Client Working Set RAM (Measured on Windows)",
+      "past": "1,371.99 MB (6 Chromium/Electron processes)",
+      "present": "5.55 MB (1 native Rust daemon process)",
+      "advantage": "247x less memory",
+      "pctFill": 99
+    },
+    {
+      "metric": "Shipped Binary / Install Footprint",
+      "past": "550.63 MB Electron + Chromium + Node bundle",
+      "present": "538.5 KB (551,424 B) pure-std Rust binary",
+      "advantage": "1,022x smaller",
+      "pctFill": 99
+    },
+    {
+      "metric": "Validator Runtime & Memory Footprint (P6)",
+      "past": "99.8 MB Node v26 runtime / 70.8 MB RSS",
+      "present": "1.32 MB Rust AVX-512 binary / 6.96 MB RSS",
+      "advantage": "75x smaller / 10x less RSS",
+      "pctFill": 95
+    },
+    {
+      "metric": "280 KiB Payload DoS Flood Response (P1)",
+      "past": "HTTP 200 Accepted (135,694 us parse churn)",
+      "present": "HTTP 413 payload_too_large (1,903 us pre-parse drop)",
+      "advantage": "71x faster rejection",
+      "pctFill": 98
+    },
+    {
+      "metric": "HTTP Request Smuggling CL+TE / Chunked (P2)",
+      "past": "Empty HTTP 400 (0B) + Chunked POST HTTP 200 bypass",
+      "present": "Deterministic HTTP 400 smuggling_te_cl_conflict (971 us)",
+      "advantage": "Zero desync ambiguity",
+      "pctFill": 100
+    },
+    {
+      "metric": "Constant-Time Auth Verification (P3)",
+      "past": "Variable-time JS checks (717-1,950 us jitter)",
+      "present": "Inline asm ct_eq_bytes barrier: 4.13 us, 1.057x variance",
+      "advantage": "Side-channel closed",
+      "pctFill": 96
+    },
+    {
+      "metric": "Post-Quantum & Browser CSRF Perimeter (P4 + Origin)",
+      "past": "Ed25519 only; no local Origin CSRF gate",
+      "present": "ML-KEM-768 + ML-DSA-65 + Ed25519; HTTP 403 on evil Origin",
+      "advantage": "Quantum-resistant",
+      "pctFill": 100
+    },
+    {
+      "metric": "Outbound Human Message Safety",
+      "past": "Flat network access (accidental agent send risk)",
+      "present": "Quaternary Gate-11 hard-blocks Q3 human networks (exit 11)",
+      "advantage": "Zero accidental sends",
+      "pctFill": 100
+    }
+  ],
+  "glossary": [
+    {
+      "id": "Zero-Click Spyware",
+      "tag": "EXPLOIT CLASS",
+      "severity": "CRITICAL",
+      "short": "Malware triggered merely by receiving a message, image, or background handshake packet—with zero taps or clicks from the victim.",
+      "humanImpact": "Turns a private family photo or missed VoIP ring into full microphone, camera, location, and message-archive capture.",
+      "mitigation": "daka-beeper eliminates Chromium/libwebp/V8 image & DOM parsers from the primary client (~538 KB pure-std Rust).",
+      "citationLabel": "Wiz Threat Research on BLASTPASS (CVE-2023-4863)",
+      "citationUrl": "https://www.wiz.io/vulnerability-database/cve/cve-2023-4863"
+    },
+    {
+      "id": "Heap Buffer Overflow (CVE-2023-4863)",
+      "tag": "CVE-2023-4863 // CVSS 8.8",
+      "severity": "CRITICAL",
+      "short": "Out-of-bounds heap memory write inside Google libwebp Huffman coding used by Chrome, Electron, and Chromium apps.",
+      "humanImpact": "Exploited in the wild by NSO Group's BLASTPASS chain to install Pegasus mercenary spyware from a malformed image attachment.",
+      "mitigation": "Pure Rust metadata triage never passes untrusted WebP frames through Electron/Chromium renderers.",
+      "citationLabel": "NIST NVD CVE-2023-4863",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2023-4863"
+    },
+    {
+      "id": "Electron Sandbox Escape (CVE-2026-102674)",
+      "tag": "CVE-2026-102674 // HIGH",
+      "severity": "HIGH",
+      "short": "Windows opened via window.open() from sandboxed Electron documents failed to inherit HTML sandbox restrictions.",
+      "humanImpact": "Rendered chat previews or links could break out into full app-origin privileges over local session stores.",
+      "mitigation": "ARCHITECTURAL ELIMINATION: Zero Electron wrapper; native Rust UI uses safe DOM textContent under strict CSP.",
+      "citationLabel": "NIST NVD CVE-2026-102674",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2026-102674"
+    },
+    {
+      "id": "Preload Cache Poisoning (CVE-2026-102677)",
+      "tag": "CVE-2026-102677 // HIGH",
+      "severity": "HIGH",
+      "short": "Sandboxed Electron preload script V8 code cache failed context binding validation, letting a compromised renderer execute arbitrary code.",
+      "humanImpact": "Exposes local SQLite caches, OAuth tokens, and bridged WhatsApp/Signal message histories on the workstation.",
+      "mitigation": "ARCHITECTURAL ELIMINATION: Zero V8 JIT, zero preload scripts, zero Electron code cache.",
+      "citationLabel": "NIST NVD CVE-2026-102677",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2026-102677"
+    },
+    {
+      "id": "Forced-Logout Key Wipe (CVE-2026-119407)",
+      "tag": "CVE-2026-119407 // CVSS 7.1",
+      "severity": "HIGH",
+      "short": "Element Web/Desktop accepted guest_user_id and guest_access_token via URL fragment parameters, wiping active user state.",
+      "humanImpact": "A single link shared in chat can log out the user, purge local IndexedDB stores, and permanently destroy unbacked E2EE keys.",
+      "mitigation": "DAKA_MATRIX_TOKEN is injected exclusively via process RAM; URL fragments never mutate session credentials.",
+      "citationLabel": "NIST NVD CVE-2026-119407",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2026-119407"
+    },
+    {
+      "id": "HTTP Request Smuggling (CWE-444)",
+      "tag": "CWE-444 // PROOF P2",
+      "severity": "CRITICAL",
+      "short": "Front-end proxies and back-end servers disagree on Content-Length vs Transfer-Encoding: chunked request boundaries.",
+      "humanImpact": "Attackers piggyback a hidden second request inside a single socket stream to bypass auth checks or hijack another user's message sync.",
+      "mitigation": "Proof P2 confirms schrodinger-node hard-rejects TE+CL conflicts (400 smuggling_te_cl_conflict) and chunked bodies.",
+      "citationLabel": "PortSwigger HTTP Desync Research",
+      "citationUrl": "https://portswigger.net/research/http-desync-attacks-request-smuggling-reborn"
+    },
+    {
+      "id": "Catastrophic Backtracking ReDoS (CWE-1333)",
+      "tag": "CWE-1333 // DOS",
+      "severity": "HIGH",
+      "short": "Ambiguous nested quantifiers in regex engines explode exponentially on adversarial input, pinning CPU cores at 100%.",
+      "humanImpact": "Can freeze a user's messaging indexer or collapse edge WAF availability across millions of conversations at once.",
+      "mitigation": "Zero-regex byte scanners plus strict pre-parse payload limits caught CWE-1333 even in our legacy Node test harness.",
+      "citationLabel": "Cloudflare 2019 ReDoS Postmortem",
+      "citationUrl": "https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/"
+    },
+    {
+      "id": "Timing Side-Channel (CWE-208)",
+      "tag": "CWE-208 // PROOF P3",
+      "severity": "MEDIUM",
+      "short": "Early-exit string or byte comparisons leak how many leading signature/MAC bytes matched based on nanosecond response deltas.",
+      "humanImpact": "Allows patient attackers to forge HMAC tags or infer secret token prefixes over repeated validation probes.",
+      "mitigation": "Proof P3 measures audited inline x86_64 asm ct_eq_bytes: 4.13 us/batch, 1.057x early-to-late variance ratio.",
+      "citationLabel": "MITRE CWE-208 Observable Timing",
+      "citationUrl": "https://cwe.mitre.org/data/definitions/208.html"
+    },
+    {
+      "id": "Harvest-Now-Decrypt-Later",
+      "tag": "QUANTUM THREAT",
+      "severity": "HIGH",
+      "short": "Adversaries record classical X25519/RSA encrypted chat & federation traffic today to decrypt once fault-tolerant quantum computers arrive.",
+      "humanImpact": "Messages about health, family, finances, or legal matters archived by backbone taps remain exposed for decades.",
+      "mitigation": "Proof P4 pairs NIST FIPS 203 ML-KEM-768 with X25519 and signs validator quorums with NIST FIPS 204 ML-DSA-65.",
+      "citationLabel": "NIST FIPS 203 (ML-KEM Final)",
+      "citationUrl": "https://csrc.nist.gov/pubs/fips/203/final"
+    },
+    {
+      "id": "ML-KEM-768",
+      "tag": "NIST FIPS 203",
+      "severity": "DEFENSE",
+      "short": "Lattice-based Module-Lattice Key-Encapsulation Mechanism standardized by NIST in 2024 at AES-192 equivalent quantum security.",
+      "humanImpact": "Protects session keys guarding personal message payloads against Shor's algorithm.",
+      "mitigation": "Compiled directly in Rust pq-crypto with hybrid X25519 binding.",
+      "citationLabel": "NIST FIPS 203 Standard",
+      "citationUrl": "https://csrc.nist.gov/pubs/fips/203/final"
+    },
+    {
+      "id": "ML-DSA-65",
+      "tag": "NIST FIPS 204",
+      "severity": "DEFENSE",
+      "short": "Lattice-based digital signature algorithm (formerly CRYSTALS-Dilithium) co-signing alongside classical Ed25519.",
+      "humanImpact": "Prevents future quantum forgery of validator audit receipts, bridge identity keys, and quorum proofs.",
+      "mitigation": "Co-signs every proof.json and before-after.json quorum artifact.",
+      "citationLabel": "NIST FIPS 204 Standard",
+      "citationUrl": "https://csrc.nist.gov/pubs/fips/204/final"
+    },
+    {
+      "id": "Matrix E2EE Identity Spoof (CVE-2022-39250)",
+      "tag": "CVE-2022-39250 // CVSS 8.6",
+      "severity": "CRITICAL",
+      "short": "Malicious homeservers could swap cross-signing device identities during interactive Matrix verification.",
+      "humanImpact": "Subverts trust indicators so a user believes they verified a loved one while a hostile server intercepts encrypted chat.",
+      "mitigation": "Eliminates matrix-js-sdk verification flows; sovereign self-hosted Rust Tuwunel closes untrusted registration.",
+      "citationLabel": "NIST NVD CVE-2022-39250",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2022-39250"
+    },
+    {
+      "id": "Canonical JSON Federation DoS (CVE-2025-30355)",
+      "tag": "CVE-2025-30355 // CVSS 7.1",
+      "severity": "HIGH",
+      "short": "Malicious federated servers injected events with depths beyond signed Canonical JSON integer bounds, halting Synapse federation.",
+      "humanImpact": "Actively exploited in the wild to sever cross-server rooms and silence communities without warning.",
+      "mitigation": "Replaces Synapse with Rust Tuwunel v2.1.0 plus strict u64 depth/height bounds verified across 3-node consensus.",
+      "citationLabel": "NIST NVD CVE-2025-30355",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2025-30355"
+    },
+    {
+      "id": "Balanced Ternary",
+      "tag": "ERNARY // BASE 3",
+      "severity": "ENGINE",
+      "short": "Symmetric base-3 numeral system using {-1, 0, +1} instead of {0, 1}, representing deny / hold / allow in native symmetric logic.",
+      "humanImpact": "Captures policy verdicts cleanly without signed/unsigned cast bugs, packing 5 trits tightly per byte word.",
+      "mitigation": "Implemented in Rust daka-beeper::ernary and AVX-512 radix-kernel.",
+      "citationLabel": "DakaBeeper ernary.rs",
+      "citationUrl": "https://github.com/DakaPhoenix/daka-beeper"
+    },
+    {
+      "id": "Kleene 3-Valued Logic",
+      "tag": "ERNARY // K3 GATING",
+      "severity": "ENGINE",
+      "short": "Three-valued logic {-1 (BLOCK), 0 (HOLD/UNKNOWN), +1 (ALLOW)} ensuring missing or tainted signals never coerce into permissive true.",
+      "humanImpact": "Prevents fail-open authorization when one telemetry probe times out or disagrees.",
+      "mitigation": "Drives Gate-11 circuit breakers and validator collapse (P5: TARPIT_SEALED).",
+      "citationLabel": "Schrodinger radix-kernel",
+      "citationUrl": "https://github.com/DakaPhoenix/schrodinger-mesh"
+    },
+    {
+      "id": "Quaternary Gate-11",
+      "tag": "ERNARY // BASE 4",
+      "severity": "DEFENSE",
+      "short": "Four-lane trust partition isolating Q0 AI Bots, Q1 Internal Infra, Q2 Staging, and Q3 Human PII/SMS/Signal/WhatsApp bridges.",
+      "humanImpact": "Makes it structurally impossible for an autonomous script or compromised MCP client to text your contacts silently.",
+      "mitigation": "Verified live: `daka-beeper send matrix-test ...` aborts immediately with exit code 11.",
+      "citationLabel": "DakaBeeper Gate-11 Docs",
+      "citationUrl": "https://github.com/DakaPhoenix/daka-beeper"
+    },
+    {
+      "id": "Mixed-Radix Ernary Engine",
+      "tag": "MULTI-BASE MATH",
+      "severity": "ENGINE",
+      "short": "Unified encoding engine bridging bases {2, 3, 4, 5, 6, 8, 9, 12, 16} with Morton QuadKeys and Tropical (min,+) semirings.",
+      "humanImpact": "Packs multi-dimensional trust, latency, and security tags into compact integers verified at nanosecond speed.",
+      "mitigation": "Live at http://127.0.0.1:23374/api/ernary?value=42.",
+      "citationLabel": "Live Ernary Implementation",
+      "citationUrl": "https://github.com/DakaPhoenix/daka-beeper"
+    },
+    {
+      "id": "Tropical (min,+) Semiring",
+      "tag": "FAILOVER ROUTING",
+      "severity": "ENGINE",
+      "short": "Algebra substituting addition -> min and multiplication -> +, reducing multi-hop failover routing to linear algebraic shortest paths.",
+      "humanImpact": "Detects slow or compromised relays instantly and reroutes healthy local AI paths over loopback before timeouts pile up.",
+      "mitigation": "Live-tested across local Beeper, Matrix Tuwunel, and DX Fabric routes.",
+      "citationLabel": "Schrodinger Mesh Benchmarks",
+      "citationUrl": "https://github.com/DakaPhoenix/schrodinger-mesh"
+    },
+    {
+      "id": "Morton QuadKeys",
+      "tag": "Z-ORDER INDEX",
+      "severity": "ENGINE",
+      "short": "Bit-interleaved base-4 spatial encoding mapping trust ring + service lane into sortable 1D prefix keys.",
+      "humanImpact": "Turns permission checks and network neighborhood containment into single-prefix integer comparisons.",
+      "mitigation": "Encodes Q0-Q3 bridges cleanly with zero PII exposure.",
+      "citationLabel": "DakaBeeper Quantum Routing",
+      "citationUrl": "https://github.com/DakaPhoenix/daka-beeper"
+    },
+    {
+      "id": "256-Trit HDC",
+      "tag": "SIMD HYPERVECTOR",
+      "severity": "ENGINE",
+      "short": "Hyperdimensional 256-trit cosine similarity fingerprints accelerating anomalous session detection using AVX-512 / AVX2.",
+      "humanImpact": "Flags sudden behavioral drift (like runaway retry loops or credential scraping) in nanoseconds.",
+      "mitigation": "Measured at 8.06 ns/op on EPYC 9354P hardware.",
+      "citationLabel": "Arena Live Benchmarks",
+      "citationUrl": "https://mdm.dakaphx.cloud/arena/"
+    },
+    {
+      "id": "Mach-Zehnder Interferometer",
+      "tag": "PROOF P5 // MZI",
+      "severity": "ENGINE",
+      "short": "Unitary phase-mesh scoring whether distributed validator branches agree constructively (+1) or cancel destructively (-1 TARPIT_SEALED).",
+      "humanImpact": "Stops split-brain spoof attacks cleanly at the protocol perimeter before conflicting messages replicate.",
+      "mitigation": "Proof P5 verifies 271 us median collapse under load.",
+      "citationLabel": "Schrodinger Collapse Spec",
+      "citationUrl": "https://github.com/DakaPhoenix/schrodinger-mesh"
+    },
+    {
+      "id": "Byzantine Equivocation",
+      "tag": "CONFLICTING SIGNATURES",
+      "severity": "CRITICAL",
+      "short": "A rogue validator signing two incompatible block histories at the same height to split consensus peers.",
+      "humanImpact": "Enables double-spends, contradictory message orderings, or targeted censorship across federated relays.",
+      "mitigation": "Rejected with HTTP 409 equivocation_detected and archived in immutable audit logs.",
+      "citationLabel": "Red-Team 36 Suite",
+      "citationUrl": "https://mdm.dakaphx.cloud/arena/"
+    }
+  ],
+  "hallOfInfamy": [
+    {
+      "year": "2023",
+      "title": "BLASTPASS Zero-Click iMessage Spyware (CVE-2023-4863)",
+      "target": "Apple / Chrome / All Electron Desktop Apps (libwebp)",
+      "humanToll": "Civil-society targets compromised via a silent attachment without tapping anything; Electron messaging apps inherited the exact same libwebp heap overflow.",
+      "whyItHappened": "Shipping a full browser engine inside every chat client drags hundreds of C/C++ media decoders into privileged local message storage.",
+      "howWeClosedIt": "Replaced Electron's 550 MB Chromium renderer as primary client with a 538.5 KB pure-Rust native binary (zero Chromium, zero libwebp).",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2023-4863",
+      "citationText": "NIST NVD CVE-2023-4863"
+    },
+    {
+      "year": "2026",
+      "title": "Electron Sandbox Escape & Preload Code Cache Poisoning (CVE-2026-102674 / 102677)",
+      "target": "Electron <42.10 / <43.5 Desktop Clients",
+      "humanToll": "Untrusted popups or renderer cache writes escaped HTML sandboxes straight into host app origin context.",
+      "whyItHappened": "JavaScript preload bridges and shared V8 caches blur the line between untrusted remote chat HTML and local OS filesystem access.",
+      "howWeClosedIt": "Removed Electron preload/V8 from primary triage UI; locked loopback HTTP server with strict Origin 403 and zero inline scripts.",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2026-102674",
+      "citationText": "NIST NVD CVE-2026-102674"
+    },
+    {
+      "year": "2026",
+      "title": "Element Guest-Fragment Forced Logout & E2EE Key Loss (CVE-2026-119407)",
+      "target": "Element Web & Desktop <1.12.32",
+      "humanToll": "A single clicked link wiped IndexedDB stores and erased unbacked encryption keys—permanently locking victims out of years of chat history.",
+      "whyItHappened": "URL fragment parsing mixed unauthenticated guest login overrides directly into authenticated browser state.",
+      "howWeClosedIt": "daka-beeper holds Matrix tokens exclusively in process RAM via env vars; zero URL-fragment session switches exist.",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2026-119407",
+      "citationText": "NIST NVD CVE-2026-119407"
+    },
+    {
+      "year": "2025",
+      "title": "Synapse Canonical JSON Federation DoS (CVE-2025-30355)",
+      "target": "Matrix Synapse <=1.127.0 (Exploited in the Wild)",
+      "humanToll": "Federated servers silently stopped exchanging messages with peers after receiving oversized event depths.",
+      "whyItHappened": "Python dynamic integer flexibility clashed with strict Canonical JSON expectations during federation.",
+      "howWeClosedIt": "Self-hosted Rust Tuwunel v2.1.0 homeserver + strict u64 depth/height validation in schrodinger-node.",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2025-30355",
+      "citationText": "NIST NVD CVE-2025-30355"
+    },
+    {
+      "year": "2019-2026",
+      "title": "HTTP/1.1 Request Smuggling & ReDoS Infrastructure Collapse",
+      "target": "Dual-Parser Proxies, Node Validators, Global Edge WAFs",
+      "humanToll": "Attackers hijack sessions via CL+TE desync (PortSwigger) or pin entire edge networks at 100% CPU with backtracking regexes (Cloudflare 2019 outage).",
+      "whyItHappened": "Permissive HTTP framing acceptance and backtracking regex engines on untrusted byte streams.",
+      "howWeClosedIt": "Reproduced live in Proof P1 & P2: Rust rejects 286 KB floods in 1.9 ms (413) and kills CL+TE + chunked desync deterministically (400).",
+      "citationUrl": "https://portswigger.net/research/http-desync-attacks-request-smuggling-reborn",
+      "citationText": "PortSwigger Desync Research"
+    },
+    {
+      "year": "2022",
+      "title": "Matrix SDK Identity Substitution Attack (CVE-2022-39250)",
+      "target": "matrix-js-sdk <=19.x Encrypted Chat Clients",
+      "humanToll": "Cooperating malicious homeservers could spoof cross-signing device trust and quietly break end-to-end verification.",
+      "whyItHappened": "Delegated verification state trusted homeserver-supplied device bundles without independent cryptographic binding.",
+      "howWeClosedIt": "Removed matrix-js-sdk from sovereign core, isolated Gate-11 human lanes, and co-signed validator state with FIPS 203/204 PQ keys.",
+      "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2022-39250",
+      "citationText": "NIST NVD CVE-2022-39250"
+    }
+  ]
+}

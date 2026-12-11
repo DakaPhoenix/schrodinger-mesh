@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RISK DOSSIER // Our Lives, Our Messages, Our Sovereign Cure</title>
+  <link rel="stylesheet" href="./risk.css?v=1.0.1" />
+</head>
+<body>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>RISK.DAKAPHX.CLOUD // LIVE FORENSIC THEATER</span>
+    </div>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#act-1">I. Why Messages Matter</a>
+      <a href="#act-2">II. Reproduce Attacks (P1-P6)</a>
+      <a href="#act-3">III. Mouse-Over Dossier &amp; Breaches</a>
+      <a href="#act-4">IV. 14 CVEs + 17 Issues</a>
+      <a href="#act-5">V. Past vs Present &amp; Trial</a>
+    </nav>
+    <div class="status-pills">
+      <span class="pill pill-green" id="liveQuorumPill">BFT QUORUM: LOADING...</span>
+      <span class="pill pill-cyan" id="liveSuitePill">REDTEAM: 36 / 36</span>
+      <span class="pill pill-crimson" id="liveClosurePill">CLOSURES: 31</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="act-1" class="hero">
+      <div class="eyebrow">ACT I // DECLASSIFIED ARCHITECTURE THREAT BRIEF</div>
+      <h1>These Are Not Just Packets.<br />These Are Our Lives and Our Messages.</h1>
+      <p class="lead">
+        Every day, private family photos, two-factor banking codes, medical notes, legal conversations, and work credentials flow through unified messaging aggregators built atop
+        <span class="glossary-term" tabindex="0" data-term="Electron Sandbox Escape (CVE-2026-102674)">Electron Chromium runtimes</span>, JavaScript bridge wrappers, and fragile Python homeservers. When one parser breaks,
+        <span class="glossary-term" tabindex="0" data-term="Zero-Click Spyware">zero-click spyware</span>,
+        <span class="glossary-term" tabindex="0" data-term="Heap Buffer Overflow (CVE-2023-4863)">libwebp heap overflows (CVE-2023-4863)</span>,
+        <span class="glossary-term" tabindex="0" data-term="Forced-Logout Key Wipe (CVE-2026-119407)">forced-logout key wipes (CVE-2026-119407)</span>, or
+        <span class="glossary-term" tabindex="0" data-term="HTTP Request Smuggling (CWE-444)">HTTP request smuggling (CWE-444)</span> turn personal intimacy into catastrophic exposure.
+      </p>
+      <p class="lead">
+        Hover or focus any underlined cyan term anywhere on this page to open live forensic dossiers, real-world breach citations, and our deterministic cure in pure-std Rust
+        (<span class="glossary-term" tabindex="0" data-term="Mixed-Radix Ernary Engine">Mixed-Radix Ernary Engine</span>,
+        <span class="glossary-term" tabindex="0" data-term="Quaternary Gate-11">Quaternary Gate-11</span>,
+        <span class="glossary-term" tabindex="0" data-term="ML-KEM-768">NIST FIPS 203 ML-KEM-768</span>,
+        <span class="glossary-term" tabindex="0" data-term="ML-DSA-65">NIST FIPS 204 ML-DSA-65</span>, and
+        <span class="glossary-term" tabindex="0" data-term="Mach-Zehnder Interferometer">Mach-Zehnder Interferometer collapse</span>).
+      </p>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-val danger">1,371.99 MB RAM</div>
+          <div class="stat-lbl">Measured Electron Beeper Desktop (6 processes, 550.63 MB disk)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">5.55 MB RAM</div>
+          <div class="stat-lbl">Measured Sovereign Rust daka-beeper.exe (1 process, 538.5 KB binary)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="proofCountStat">6 / 6 Live Proofs</div>
+          <div class="stat-lbl">Side-by-side Node legacy failure vs Rust deterministic defense</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="quorumHeightStat">31 Vulnerabilities</div>
+          <div class="stat-lbl">14 documented CVEs + 17 open Beeper GitHub issues closed &amp; mapped</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-2" class="section">
+      <div class="section-header">
+        <div>
+          <div class="act-tag">ACT II // REPRODUCIBLE EXPLOIT THEATER (PAST VS. PRESENT)</div>
+          <h2>Duplicate the Vulnerability — Watch Sovereign Rust Neutralize It</h2>
+        </div>
+        <button type="button" class="btn-action" id="replayAttackBtn">REPLAY LIVE TRACE</button>
+      </div>
+      <p class="lead">
+        These six proofs (<code>P1</code>–<code>P6</code>) are not hypothetical slides. Our Rust harness spawns real isolated legacy Node.js validator code side by side with hardened Rust <code>schrodinger-node</code> over loopback TCP, runs each attack, and signs the transcript with Ed25519 + <span class="glossary-term" tabindex="0" data-term="ML-DSA-65">ML-DSA-65</span>. Select any proof below:
+      </p>
+
+      <div class="theater-tabs" id="proofTabs" role="tablist"></div>
+
+      <div class="arena-split">
+        <div class="panel legacy">
+          <div class="pill pill-crimson">BEFORE // LEGACY NODE / ELECTRON MODEL</div>
+          <h3 id="legacyTitle">Select a proof above</h3>
+          <p id="legacySummary"></p>
+          <pre class="wire" id="legacyWire"></pre>
+        </div>
+        <div class="panel sovereign">
+          <div class="pill pill-green">AFTER // SOVEREIGN RUST + AVX-512 + ERNARY</div>
+          <h3 id="rustTitle">Select a proof above</h3>
+          <p id="rustSummary"></p>
+          <pre class="wire" id="rustWire"></pre>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <h3>Verify Yourself on Any Workstation (MIT / Apache-2.0 Open Source)</h3>
+        <div class="copy-row">
+          <code>git clone https://github.com/DakaPhoenix/schrodinger-mesh.git &amp;&amp; cd schrodinger-mesh &amp;&amp; cargo run --release -p before-after-proof</code>
+          <button type="button" class="copy-btn" data-copy="git clone https://github.com/DakaPhoenix/schrodinger-mesh.git && cd schrodinger-mesh && cargo run --release -p before-after-proof">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-3" class="section">
+      <div class="section-header">
+        <div>
+          <div class="act-tag">ACT III // MOUSE-OVER FORENSIC DICTIONARY &amp; REAL-WORLD BREACHES</div>
+          <h2>Every Keyword Explained &amp; Cited to History's Real Hacks</h2>
+        </div>
+        <input type="search" id="glossaryFilter" class="search-input" placeholder="Filter glossary or CVEs..." aria-label="Filter glossary keywords" />
+      </div>
+      <p class="lead">
+        Real incidents prove why messaging parsers and key management cannot remain wrapped in bloated JavaScript and Python stacks. Notice <span class="glossary-term" tabindex="0" data-term="Catastrophic Backtracking ReDoS (CWE-1333)">CWE-1333 ReDoS</span>, <span class="glossary-term" tabindex="0" data-term="Timing Side-Channel (CWE-208)">CWE-208 timing leaks</span>, <span class="glossary-term" tabindex="0" data-term="Harvest-Now-Decrypt-Later">Harvest-Now-Decrypt-Later interception</span>, <span class="glossary-term" tabindex="0" data-term="Matrix E2EE Identity Spoof (CVE-2022-39250)">Matrix identity substitution</span>, and <span class="glossary-term" tabindex="0" data-term="Preload Cache Poisoning (CVE-2026-102677)">Electron preload poisoning</span>.
+      </p>
+
+      <h3 style="margin-top: 18px;">Real-World Breaches &amp; Historical Precedents</h3>
+      <div class="grid-cards" id="infamyGrid"></div>
+
+      <h3 style="margin-top: 28px;">Interactive Forensic Keyword Vault (Hover Any Term in Prose or Inspect Full Cards Below)</h3>
+      <div class="grid-cards" id="glossaryGrid"></div>
+    </section>
+
+    <section id="act-4" class="section">
+      <div class="section-header">
+        <div>
+          <div class="act-tag">ACT IV // COMPLETE CLOSURE REGISTRY (14 CVEs + 17 ISSUES + 36 RED-TEAM CLASSES)</div>
+          <h2>Every Closed Advisory, Issue &amp; Adversarial Vector</h2>
+        </div>
+        <div class="theater-tabs" id="closureFilters">
+          <button type="button" class="tab-btn active" data-filter="all">All (31)</button>
+          <button type="button" class="tab-btn" data-filter="cve">14 CVEs</button>
+          <button type="button" class="tab-btn" data-filter="issue">17 GitHub Issues</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Surface / Repo</th>
+              <th>Human &amp; Technical Exposure</th>
+              <th>Closure Status</th>
+              <th>Sovereign Mitigation</th>
+            </tr>
+          </thead>
+          <tbody id="closureBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel" style="margin-top: 20px;">
+        <div class="pill pill-cyan">LIVE 60s AUTONOMOUS QUORUM FEED (./proof.json)</div>
+        <h3 id="liveRedteamHeading">Loading 3-of-3 BFT Red-Team Proof...</h3>
+        <pre class="wire" id="liveRedteamSummary">Fetching live signed validator proof...</pre>
+      </div>
+    </section>
+
+    <section id="act-5" class="section">
+      <div class="section-header">
+        <div>
+          <div class="act-tag">ACT V // PAST VS. PRESENT &amp; PUBLIC TRIAL LAUNCHPAD</div>
+          <h2>Measured Sovereign Reality vs. Legacy Electron Beeper</h2>
+        </div>
+      </div>
+
+      <div class="panel" id="benchmarkBars"></div>
+
+      <div class="grid-cards" style="margin-top: 20px;">
+        <div class="card">
+          <h3>Try Sovereign DakaBeeper v1.0.1 Locally</h3>
+          <p>Run the 538.5 KB Rust daemon on <code>127.0.0.1:23374</code> with <span class="glossary-term" tabindex="0" data-term="Balanced Ternary">Balanced Ternary</span>, <span class="glossary-term" tabindex="0" data-term="Kleene 3-Valued Logic">Kleene K3</span>, <span class="glossary-term" tabindex="0" data-term="Quaternary Gate-11">Gate-11</span>, <span class="glossary-term" tabindex="0" data-term="Tropical (min,+) Semiring">Tropical failover</span>, and <span class="glossary-term" tabindex="0" data-term="Morton QuadKeys">Morton QuadKeys</span>.</p>
+          <div class="copy-row">
+            <code>git clone https://github.com/DakaPhoenix/daka-beeper.git &amp;&amp; cd daka-beeper &amp;&amp; cargo run --release -- serve --port 23374</code>
+            <button type="button" class="copy-btn" data-copy="git clone https://github.com/DakaPhoenix/daka-beeper.git && cd daka-beeper && cargo run --release -- serve --port 23374">Copy</button>
+          </div>
+          <p style="margin-top: 10px;"><a href="https://github.com/DakaPhoenix/daka-beeper/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Download daka-beeper v1.0.1 + SHA256SUMS</a></p>
+        </div>
+
+        <div class="card">
+          <h3>1-Command Self-Host (Docker/VPS or Cloudflare Agents SDK)</h3>
+          <p>Deploy sovereign Matrix (<span class="glossary-term" tabindex="0" data-term="Canonical JSON Federation DoS (CVE-2025-30355)">Rust Tuwunel</span>), Universal MCP Plugin, Cross-Browser MV3 Sync Extension, or Durable Objects Edge Agent at $0-$5/mo.</p>
+          <div class="copy-row">
+            <code>cd deploy/docker-vps &amp;&amp; bash install.sh</code>
+            <button type="button" class="copy-btn" data-copy="cd deploy/docker-vps && bash install.sh">Copy</button>
+          </div>
+          <p style="margin-top: 10px;"><a href="https://github.com/DakaPhoenix/schrodinger-mesh/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Download schrodinger-mesh v1.0.1 + Proof Suite</a> | <a href="https://mdm.dakaphx.cloud/arena/" target="_blank" rel="noopener noreferrer">Live WebGPU Arena</a></p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>DakaPhx Sovereign Messaging &amp; Post-Quantum Security Dossier (MIT / Apache-2.0)</span>
+      <span>Signed Artifacts: <a href="./before-after.json">before-after.json</a> | <a href="./beeper-closure.json">beeper-closure.json</a> | <a href="./proof.json">proof.json</a></span>
+    </footer>
+  </main>
+
+  <div id="forensicTooltip" class="tooltip-card hidden" role="dialog" aria-live="polite">
+    <div class="tt-head">
+      <span class="tt-title" id="ttTitle">Term</span>
+      <span class="pill pill-cyan" id="ttTag">TAG</span>
+    </div>
+    <div class="tt-body" id="ttShort"></div>
+    <div class="tt-impact"><strong>Why This Threatens Your Life &amp; Messages:</strong> <span id="ttImpact"></span></div>
+    <div class="tt-fix"><strong>How We Closed It:</strong> <span id="ttFix"></span></div>
+    <div class="tt-link"><a id="ttCite" href="#" target="_blank" rel="noopener noreferrer">Primary Citation</a></div>
+  </div>
+
+  <script src="./risk.js?v=1.0.1" defer></script>
+</body>
+</html>

@@ -3,9 +3,11 @@
 Post-Quantum Byzantine-Fault-Tolerant Validator Mesh, Constant-Time Radix Kernel, Automated Before-vs-After Live Exploit Proof Engine, and 36-Check Security Verification Suite.
 
 Live Proof Arena: https://mdm.dakaphx.cloud/arena/
+Live Risk & Exploit Dossier Theater: https://risk.dakaphx.cloud/
 
 ## Workspace Crates
 
+- `web-risk/`: Dramatic public security theater, live interactive Before-vs-After replay (`P1`-`P6`), 22+ hoverable forensic keywords with primary CVE/CWE citations, real-world breach Hall of Infamy, complete `14` CVE + `17` Beeper issue closure table, and measured Past-vs-Present benchmarks (`https://risk.dakaphx.cloud/`).
 - `crates/radix-kernel`: Balanced ternary, quaternary Morton QuadKeys, Kleene 3-valued logic, Photonic MZI coherence checks, and constant-time primitives (`ct_eq_bytes`).
 - `crates/pq-crypto`: Hybrid post-quantum cryptography (`ML-KEM-768 + X25519`, `ML-DSA-65 + Ed25519` per NIST FIPS 203/204).
 - `crates/schrodinger-node`: Hardened Rust validator server (`1,385,472` bytes release binary) enforcing `256 KiB` pre-parse body limits, `CL+TE` HTTP smuggling rejection (`400`), PII/PEM secret guards (`422`), and `/schrodinger/collapse` observer-collapse tarpit.
