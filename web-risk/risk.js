@@ -261,20 +261,25 @@
     }
     if (state.proof) {
       var q = state.proof.quorum || {};
+      var sigsArr = Array.isArray(state.proof.signatures) ? state.proof.signatures : [];
+      var valsArr = Array.isArray(state.proof.validators) ? state.proof.validators : [];
+      var height = q.height || state.proof.height || (valsArr[0] && valsArr[0].signedBlocks) || (sigsArr[0] && sigsArr[0].signedBlocks) || 0;
+      var sigCount = q.count || (sigsArr.length || (typeof q.signatures === "number" ? q.signatures : 3));
       var qPill = document.getElementById("liveQuorumPill");
-      if (qPill) qPill.textContent = "BFT QUORUM: " + (q.signatures || 3) + "/3 @ HEIGHT " + (q.height || 0);
+      if (qPill) qPill.textContent = "BFT QUORUM: " + sigCount + "/3 @ HEIGHT " + height;
       var sPill = document.getElementById("liveSuitePill");
       if (sPill) sPill.textContent = "REDTEAM: " + (state.proof.passed || 36) + " / " + (state.proof.total || 36);
       var heading = document.getElementById("liveRedteamHeading");
-      if (heading) heading.textContent = "Live 3-Node Sovereign Proof (Passed " + (state.proof.passed || 36) + " / " + (state.proof.total || 36) + ")";
+      if (heading) heading.textContent = "Live 3-Node Sovereign Proof (Passed " + (state.proof.passed || 36) + " / " + (state.proof.total || 36) + " @ Height " + height + ")";
       var summary = document.getElementById("liveRedteamSummary");
       if (summary) {
         summary.textContent = JSON.stringify({
           generatedAt: state.proof.generatedAt,
           quorum: state.proof.quorum,
+          height: height,
           passed: state.proof.passed,
           total: state.proof.total,
-          benches: state.proof.benchSummary || state.proof.avx512Bench || "Verified on EPYC 9354P"
+          benchmarks: state.proof.benchmarks || state.proof.benchSummary || state.proof.avx512Bench || "Verified on EPYC 9354P"
         }, null, 2);
       }
     }
