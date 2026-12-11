@@ -1,0 +1,8 @@
+[package]
+name = "schrodinger-xdp"
+version = "0.1.0"
+edition = "2024"
+description = "#![no_std] Aya eBPF/XDP kernel packet filter scaffold for Schrödinger Mesh."
+
+[dependencies]
+aya-ebpf = "0.1"

@@ -1,0 +1,5 @@
+[package]
+name = "radix-kernel"
+version = "0.1.0"
+edition = "2024"
+description = "Multi-radix SIMD/ASM compute kernel: Balanced Ternary, Kleene K3, Quaternary Gate-11, Tropical (min,+), 256-trit HDC, and Mach-Zehnder photonic phase-mesh."

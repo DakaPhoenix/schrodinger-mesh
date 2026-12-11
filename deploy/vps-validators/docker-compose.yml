@@ -1,0 +1,89 @@
+name: daka-shield-validators
+
+services:
+  daka-shield-val-1:
+    build:
+      context: ../..
+      dockerfile: deploy/vps-validators/Dockerfile
+    image: schrodinger-mesh-validator:v1
+    container_name: daka-shield-val-1
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      VALIDATOR_ID: val-vps-alpha
+      PORT: "8601"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      CHAIN_ID: daka-shield-private-v1
+    ports:
+      - "${VPS_TAILNET_IP:-127.0.0.1}:18601:8601"
+    volumes:
+      - val_1_data:/data
+    networks:
+      - daka-shield-validators-net
+
+  daka-shield-val-2:
+    image: schrodinger-mesh-validator:v1
+    container_name: daka-shield-val-2
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      VALIDATOR_ID: val-vps-beta
+      PORT: "8602"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      CHAIN_ID: daka-shield-private-v1
+    ports:
+      - "${VPS_TAILNET_IP:-127.0.0.1}:18602:8602"
+    volumes:
+      - val_2_data:/data
+    networks:
+      - daka-shield-validators-net
+
+  daka-shield-val-3:
+    image: schrodinger-mesh-validator:v1
+    container_name: daka-shield-val-3
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      VALIDATOR_ID: val-vps-gamma
+      PORT: "8603"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      CHAIN_ID: daka-shield-private-v1
+    ports:
+      - "${VPS_TAILNET_IP:-127.0.0.1}:18603:8603"
+    volumes:
+      - val_3_data:/data
+    networks:
+      - daka-shield-validators-net
+
+volumes:
+  val_1_data:
+  val_2_data:
+  val_3_data:
+
+networks:
+  daka-shield-validators-net:
+    driver: bridge

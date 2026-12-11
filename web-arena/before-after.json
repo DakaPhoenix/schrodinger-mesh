@@ -1,0 +1,172 @@
+{
+  "allPassed": true,
+  "generatedAt": "2026-12-11T21:26:55.000Z",
+  "hostPlatform": "windows-x86_64",
+  "passed": 6,
+  "proofs": [
+    {
+      "cwe": "CWE-400 / CWE-770",
+      "delta": "Legacy accepted 286720 bytes with HTTP 200; Rust rejected pre-parse with HTTP 413 (payload_too_large)",
+      "evidence": "280 KiB signed block POST -> Legacy HTTP 200 vs Rust HTTP 413 payload_too_large",
+      "id": "P1",
+      "legacy": {
+        "accepted": true,
+        "httpStatus": 200,
+        "latencyUs": 135694,
+        "payloadBytes": 286720,
+        "validatorId": "legacy-node-validator"
+      },
+      "passed": true,
+      "rust": {
+        "error": "payload_too_large",
+        "httpStatus": 413,
+        "latencyUs": 1903,
+        "payloadBytes": 286720
+      },
+      "title": "Payload DoS Cap (280 KB POST /validate-and-sign)"
+    },
+    {
+      "cwe": "CWE-444",
+      "delta": "Legacy TE+CL returned empty bare HTTP 400 and accepted chunked HTTP 200; Rust deterministically rejected both with HTTP 400 (smuggling_te_cl_conflict, chunked_request_unsupported)",
+      "evidence": "TE+CL -> Rust 400 smuggling_te_cl_conflict vs Legacy bare 400 (0B body); Chunked -> Legacy 200 vs Rust 400 chunked_request_unsupported",
+      "id": "P2",
+      "legacy": {
+        "chunkedHttpStatus": 200,
+        "latencyUs": 1651,
+        "teClBodyLen": 0,
+        "teClHttpStatus": 400,
+        "teClStructuredError": false
+      },
+      "passed": true,
+      "rust": {
+        "chunkedError": "chunked_request_unsupported",
+        "chunkedHttpStatus": 400,
+        "latencyUs": 971,
+        "teClError": "smuggling_te_cl_conflict",
+        "teClHttpStatus": 400
+      },
+      "title": "HTTP Request Smuggling (CL+TE Desync & Chunked Framing)"
+    },
+    {
+      "cwe": "CWE-208",
+      "delta": "Rust ct_eq_bytes inline asm barrier achieved 1.057x early/late variance ratio and 4.13 us per 500-call batch (< 1.5x and < 50 us)",
+      "evidence": "50 paired samples: earlyMeanNs=4078, lateMeanNs=4198, ratio=1.057x, meanUs=4.13 us",
+      "id": "P3",
+      "legacy": {
+        "constantTimeBarrier": false,
+        "healthMaxUs": 1950,
+        "healthMeanUs": 1053,
+        "healthMinUs": 717,
+        "samples": 50
+      },
+      "passed": true,
+      "rust": {
+        "earlyMeanNs": 4078,
+        "earlyMedianNs": 3500,
+        "iterationsPerSample": 250,
+        "lateMeanNs": 4198,
+        "lateMedianNs": 3700,
+        "meanUs": "4.13",
+        "overallMeanNs": 4138,
+        "passed": true,
+        "samples": 50,
+        "varianceRatio": "1.057",
+        "varianceRatioMilli": 1057
+      },
+      "title": "Constant-Time Verification Telemetry (50 Samples)"
+    },
+    {
+      "cwe": "FIPS-203 / FIPS-204",
+      "delta": "Legacy /pubkey exposes classical Ed25519 only; Rust exposes and signs with NIST ML-DSA-65 + Ed25519 and verifies ML-KEM-768 + X25519",
+      "evidence": "Legacy pqAlgorithm=absent; Rust pqAlgorithm=ML-DSA-65 ed25519=true mldsa65=true mlkem768=true",
+      "id": "P4",
+      "legacy": {
+        "algorithm": "Ed25519",
+        "hasPqAlgorithm": false,
+        "httpStatus": 200,
+        "mlDsa65": false,
+        "mlKem768": false
+      },
+      "passed": true,
+      "rust": {
+        "algorithm": "Ed25519",
+        "ed25519Verified": true,
+        "httpStatus": 200,
+        "mlDsa65Verified": true,
+        "mlDsaPubKeyBytes": 2604,
+        "mlKem768RoundtripOk": true,
+        "pqAlgorithm": "ML-DSA-65"
+      },
+      "title": "Post-Quantum Cryptography (FIPS 203 ML-KEM-768 + FIPS 204 ML-DSA-65)"
+    },
+    {
+      "cwe": "CWE-294 / CWE-400",
+      "delta": "Legacy returned HTTP 404 (no active trap); Rust collapsed probe to TARPIT_SEALED (kleene=-1) in 271 us (< 1000 us)",
+      "evidence": "Legacy HTTP 404 vs Rust HTTP 200 TARPIT_SEALED in 271 us (Ed25519 receipt verified=true)",
+      "id": "P5",
+      "legacy": {
+        "error": "not_found",
+        "httpStatus": 404,
+        "latencyUs": 1694
+      },
+      "passed": true,
+      "rust": {
+        "httpStatus": 200,
+        "kleene": -1,
+        "latencyUs": 271,
+        "sigVerified": true,
+        "state": "TARPIT_SEALED"
+      },
+      "title": "Schrodinger Observer-Collapse Tarpit (POST /schrodinger/collapse)"
+    },
+    {
+      "cwe": "RESOURCE-FOOTPRINT",
+      "delta": "Rust binary 1385472 bytes vs Node binary 99791176 bytes; live RSS 6955008 bytes vs Node 70836224 bytes",
+      "evidence": "rustBin=1385472B nodeBin=99791176B+script=17853B; rustRss=6955008B vs nodeRss=70836224B",
+      "id": "P6",
+      "legacy": {
+        "nodeBinaryBytes": 99791176,
+        "rssBytes": 70836224,
+        "scriptBytes": 17853
+      },
+      "passed": true,
+      "rust": {
+        "binaryBytes": 1385472,
+        "rssBytes": 6955008
+      },
+      "title": "Binary & Process Memory Footprint (Node Runtime vs Native Rust)"
+    }
+  ],
+  "schema": "schrodinger-before-after-proof-v1",
+  "signature": {
+    "algorithm": "Ed25519",
+    "mlDsaPubKeyB64": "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",
+    "payloadSha256": "da4d09a486e7d3b1307ebd653bea1affad9ad7c68295d24f4621a8b52dd6b7f9",
+    "pqAlgorithm": "ML-DSA-65",
+    "pqSignatureB64": "ft8pTbjsR22Vu7B5GMk93Mf2VybiyZKfrVEr5t4UnJXjN+vCFzh44NX5BecFOF50IAfXRDglSQGp89nLQ5mTo03HowJW6IC+ChyqpKbEWXewB3sLawG8gzZUuFm7aQPLl2RiwHiykoYZgrQzVI0t4Tgg4v/0I0nH2tzKTVBO0txjsELxCsVw3xaxW3lMvGdQWWwQwFlDIKR9FzFNdP4dlWmhIEZXLuUbzUVxtDh32wqQ7dvr6tfBscN+lwYEKTpAHyllQD9TnYYZefOyRT+Wu5iynIumPic+kvJOlcxGoOy8Ba85hMOvX86Qemhly3xGJH/N629fmKEk1YPeQq2HzNynfxT8Ua5VwNdqzOUFfLBsiEmcI/qPlIBRs8UkvSMKMdUAv7E6gZ/3G437nIsO9WZZci1DlP/Gs+GnxHcskV1rYl68nhNUkzqNqNZGg2cJ7iPMhlUuW98OPmPR+DP+bGvJswrx6tp9pF9YLFfHeFusJ8HsWSy9CeUkGqfydgkU/1aGGG8wQf0iItq3fybZfVc11rJCWwTu2IHOsXFphOIXDfVAD0RgLliwcwEpA706G9YbQIJ2oo1X5JaUebnpxikdD/42xbN3SyZBVDTIuHRwurH254yWRnTBpbIS2ZeQX13pkO8v6dpm9vPEvff4Ox4pr2a5++SlENrDcbasl7QwPXXy5xx979nXxf5t2ngDPb8DRyXNM/RQv25J8maIGS+g94OXTqqPDbJpIItddGZxeLv7oVxtT4APIlLjwUn3vPupGA4QZAjI/vEbf+4GArUNlKncLhGemM/tawwL9QjMUQVbkKjRAyVPfq8PW+HWgSfXb04PPAf9jprYbhF5bozehSCOyg+T9JyvjwBxYMzCz6807iM9Vq8YaWYG9TgUrGCdvIiTX3m1KBwrxu9Jpwx24ysTLT5XApULvgZNHzkBgWRrDsG/zBpsjks2grZBCV/HK9x9qVIp9xElF7zAtMu3SJ1EnIsnIE5Y6hVdVXiuGxfagjbL6O8qUVoRcV70LcvTJlu85A11/mhuRpA+TnvHvt7e1nsSGBIqRauLpz1FGGGuZA57R4CocWgR+CHcXSISiL2pdJQi5cxrE3Y0BkVeoLkM1fKwVm/H2taveL1e0dQuAZutL/RdUTWCA2xIVWeXPxQoBo/xPTetTqd56PXAQAj3+IpuYb/0MqBJ9d5HViA8oYQUttw24sVvemUA8aK/7rHuJCDQ5FLhYfbzeydSHwxHz1P98d00mYNywZ6Z85xtB74kHd2+Q71pMPzJME3xIJXiSbVHUvWFu3EmtE6LhlFlQxLvExaMBCdueRvMrb1WqFe2zIT1Ju4qJsF3Kg4nfalx93JoNxmcTFIu14/kIptncNb3W6cOD2auMggRE/C136Q9SCnEozsLmnKqSK/JXsWsu9reJ/o3kRgv0nDiBGL0MGrleuE+Ja2XLisdLnGyG73IdHXAlDoWmcmEEk8oI3IWca5Ubvt42i+arDtFopxquGp3CkoGU7+q1juJWK1youj4xumnnGtQOTSZLpCtFKXvQAaa/nSa/N7SWNhy8aopkUe/ufnf7lEkl5vE64gEJfWWgwkHrEBh6CJEXWBDkzWzmFvFy3HlDdEl5pvTrUsoUJmdUQKZOCgAleGuBOsIgEog/WKskxQq4ybjq4tqFyGHnh2sCO2+iPAMQENPmokjgu9eAfq8U3PsJg7liUiA0TNX4yo77AZI7ADRviRuoTRxc3xblAmXOCqTHpqoaPQ7uNDFrwILUHVMEx6pILxSRAaxc93NSK32nVDnZ8HCQAIahd93vFTaFaXGaD0rfyHEpei1J+JjuC7KOsSydXzxHa3PPlrqDvP/Y/MDjAHWCyTLIcpHUwpa2J97xzpDMT7JdVHrzijJ8iimCzUGyaAdjO2B7I4eVljXjOtP1Jd2ecM7mgAf9ZJImt4H5E5Qcbgl1Y8rC7LyX3uYo+i5WOB/boFOT8w3AQ+PevzFOi4jwsX0Jdz5KOiJ/pVm9XF7KNu38M9hMWBz7OjTYWKxmoH5PML22U67tSwKMAdwTBbUCcGkn0+45l61Mg/vHJn7n0UWA4QnUJqTm8R8FbbT9RJF64EyoXU3ThSReWBjZLUnuNuxhQFmJWKGWd/GM3fq2JAshw2+wZkhcHWVZodriH+XpnI3w7EZoE7U7LSmIPcBpesXMAD8+UV3+LMsGc4HsVsErQ8G1gUL4/kded4u16qwxBUqWG133XhM4UL3TjQRq47OfVkfYxxpjd9lstQcMB293okMSZGnLEIcJGFDja+LgceTohJ2m1uvAPXuWk4GjqPA8Y/xOmXq1q819guXjg9+db0zxdj9jXd7MP+l3ETnfXOhrFCfSOttgbHkXPxk60wrTZmliL2yaijQA4va76c6KexZJSz5dOadvnU1BR5y3vwu4ozjXq4eeqpOwYDyoI/ccnL/jDJjkpi0eZwLKwrmQRcFQzjVYR7HAHVkt5Xzm21f/V7L5iGAVjeEyxqZh6LMnNI2KZwni/CyY/OfdxtHiiV/3pJhVWdPBipJcWPpU9nbc+HVEAGB/CRblLesc8hnF2EmSnBjafNqChMmc/tsP7YfIa/OWaSNKZ5G33BGoPQSKfqcfuNHPsh+itDu8kCnv0jB7PH0Qw33Et/yyvwm5wL7VAsGibpoUXoXAcefxX10KerKGtfd6fB7a4QkDI6G2cKP9b82sj+DsdRjBn5WTeNIcAq5/aBXp3phImx6FMKqTak6KmDhzU8SuXWm/HKWDIuiXKga1A9WRuXRwAjfj36dYUiy27YGeeGOYSkEJW+WNxCb1i9GrVeHyn5gjzIqpkQJSCybegKKgiNnwiZ7YeHKdJQbI1Gq+4kPk5hv58HYbpOMSD22UL2S3A92+4zLMCnrgQ0/6sz99VKMLtSbPm8un5o9qJ+RdDJHq3WY8KRz45c5HWMwYvAXgdQbeLjZ56P1sWQSK6J+MgHhgSAxfDwOeDKxhtuIh9KWQpKl0Jzs1IZwulEEIDI1TecA54+j83C5sGpmGGzu457fsu0pT1ulr6usOxiti7j6xC27XidI2/30pqHZueoFhNWkvXLFvhXXoHps4DnKssGwX8j+NXxPzXZoI308uartfAMdKdhGJAxN6q1rZFeY+a2nDuTWgADqxzDWNsoG1X7UTulD8/BLcDub7+b1CNU4IJ9Y1WQTsOuur1hByB7ov0/83wdoLbIC6JasxjYzxGWfouN0QkCDdpfH44y6WjpDOvS0ikgrOwQiWLmbwDy/n1TKzIokSz3WfyP6nc/znsdmov+KyE5Wgpm8vhroS6T6hOacpmh+5NVRVCCFEjtaKdSxeohNdKWKPffpuPY/uGv+AW9Cua+Ft7BsIZgufXNnMzJBu5krylPbVXTn1gH7LtyGbEPOr73OG93hkFAX1Kf7b2BEntpuBvbvK3rqWL3UK+qaGnvpaK1tKXbz2YwmBF6mq06zxmT3FKSsbjC5coBpWlsH774MZMFSppVqeWj3eEjtC/4+Oii0UiMlUVtl+C9uSpm1T5DvAqMwVCSV1tdHwheCfNEshPJisiUaBnJ66sbXSBnnHSGQl5otnFBowDl66YC0+2/YqWzWcxHLt3g3GYKgIAVlv0IL0CSes0P7BXVxraT6iuqd10D9yGV1nlZdQNhBfQDC22A4+R2Y36rjx+SEwr9TD8MZdj1u/0A20B0CrD02aMWkRSrb1SlNe4M9PtSpHbYVw+I8sU7vRiiKCWTAeeviehD65B46BcWfxpGovQTUYNz1/55sUmWGLdW9jl4Q67daknoyYo7vMwe6bsJwVJnpVXk7821maAROElPJAqy5EuRXS1UW6J4MDgMLZQsXfXvajb+ZU+u9ujQ/YqKkJiaicSAUehIE8cGwp5ykmlhzF6l7TRtYy5Tdqr+jMrZaksop6t318J2SdmkdTmOAtfaYaKBXELW5udlZrm1aTfhIQeJt+kfG7uZc2dbRIaaTzA1nusUOImGr9E/ImsOUkc5TN7Gc0OJTEKdr9NRQ9bSvTJ8Y9CDLYZMikzo2E+ohm6RgI78YvuKaZKTREZ7pRbVdONANKuLQNVaVSHXIxtre6B19bDN/76j0Lqr4EH91HlGasxnc589D6CQMlVF6JADT9XnmwuOALWgeEY13LvAVPAQ5S0A/QXkipkgmkvC5V20svZT2WNchIaLL9eEcJouYLnnnkXJpLv0cSg+5JLVA2HYw3jWaudI2c688IVon9D+WcOQZgDzqRSbhz0DPychM+Q6b3y0uYdA/GAI12NpcCg6xkzbc6C8nZpYVVJwVhxzHx4N6+dUfZyaDwDx5R95MHzNoupThEyVJYm2ZEYKdqbXsNFiryNPz+TA2lLfUAAMXH3qjGjJWYoOS0QAAAAAAAAAAAAAAAAAAAAAAAAAABAoRFhwj",
+    "pubKeyFingerprint": "b02fcdf44410a56c175ee9c627a8372530c0319cccb02cad8220146938af4b4a",
+    "publicKeySpkiB64": "MCowBQYDK2VwAyEA9jxWyIEAo+/KLVWstrnYpDaD8iLDoiJK19Ao8xUO2zE=",
+    "selfVerified": true,
+    "signatureB64": "dQLZggzVRcMEM0p/wz/3HxciFtSKjaQ5zKXU9iVrSPhaX34pZ1k0fuwr5hTSaSylz6EM2NPAKdjm98m0rO4BDA=="
+  },
+  "simdTier": "x86_64-avx512",
+  "summary": {
+    "p1LegacyStatus": 200,
+    "p1PayloadBytes": 286720,
+    "p1RustStatus": 413,
+    "p2LegacyChunkedStatus": 200,
+    "p2LegacyTeClStatus": 400,
+    "p2RustTeClStatus": 400,
+    "p3MeanUs": "4.13",
+    "p3VarianceRatio": "1.057",
+    "p4RustPqAlgorithm": "ML-DSA-65",
+    "p5LegacyStatus": 404,
+    "p5RustLatencyUs": 271,
+    "p5RustStatus": 200,
+    "p6LegacyRssBytes": 70836224,
+    "p6NodeBinaryBytes": 99791176,
+    "p6RustBinaryBytes": 1385472,
+    "p6RustRssBytes": 6955008
+  },
+  "total": 6
+}

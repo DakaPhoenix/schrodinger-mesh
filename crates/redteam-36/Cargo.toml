@@ -1,0 +1,10 @@
+[package]
+name = "redteam-36"
+version = "0.1.0"
+edition = "2024"
+description = "36-class automated bug-bounty red-team verifier & 2-of-3 BFT signed static proof.json publisher."
+
+[dependencies]
+pq-crypto = { path = "../pq-crypto" }
+radix-kernel = { path = "../radix-kernel" }
+serde_json = "1"

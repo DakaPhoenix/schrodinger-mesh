@@ -1,0 +1,60 @@
+# Portable 3-Node Disposable Public Attack-Me Honeypot Kit (for an isolated throwaway VPS, NOT production)
+services:
+  val-1:
+    build:
+      context: ../..
+      dockerfile: deploy/vps-validators/Dockerfile
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      VALIDATOR_ID: arena-node-1
+      PORT: "8601"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      CHAIN_ID: schrodinger-public-arena-v1
+    ports: ["8601:8601"]
+    volumes: ["arena_v1:/data"]
+  val-2:
+    build:
+      context: ../..
+      dockerfile: deploy/vps-validators/Dockerfile
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      VALIDATOR_ID: arena-node-2
+      PORT: "8602"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      CHAIN_ID: schrodinger-public-arena-v1
+    ports: ["8602:8602"]
+    volumes: ["arena_v2:/data"]
+  val-3:
+    build:
+      context: ../..
+      dockerfile: deploy/vps-validators/Dockerfile
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    environment:
+      VALIDATOR_ID: arena-node-3
+      PORT: "8603"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      CHAIN_ID: schrodinger-public-arena-v1
+    ports: ["8603:8603"]
+    volumes: ["arena_v3:/data"]
+volumes:
+  arena_v1:
+  arena_v2:
+  arena_v3:

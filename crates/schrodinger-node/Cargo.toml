@@ -1,0 +1,10 @@
+[package]
+name = "schrodinger-node"
+version = "0.1.0"
+edition = "2024"
+description = "Schrödinger Mesh 3-node BFT validator daemon (Rust+AVX-512+PQ Crypto, 100% drop-in compatible with daka-shield validators)."
+
+[dependencies]
+pq-crypto = { path = "../pq-crypto" }
+radix-kernel = { path = "../radix-kernel" }
+serde_json = "1"

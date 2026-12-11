@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schrodinger Mesh — Live 3-Node BFT &amp; 36-Bounty Proof-of-Defense Arena</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./style.css?v=1.0.0">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="title">Schrodinger Mesh <span class="badge">v1 · AVX-512 + PQ + BFT</span></div>
+      <div class="sub">Zero Dynamic Public Surface · Verified Live Against Tailnet 3-Node Quorum (<code>mdm.dakaphx.cloud/arena/</code>)</div>
+    </div>
+    <div class="pills">
+      <span id="quorumBadge" class="pill warn">Verifying 2-of-3 Signatures...</span>
+      <span id="merkleBadge" class="pill warn">Checking Merkle Root...</span>
+      <span id="beforeAfterSigBadge" class="pill warn">Verifying P1-P6 Ed25519...</span>
+      <span id="gpuBadge" class="pill">Detecting WebGPU...</span>
+      <button id="motionToggle" type="button" class="btn-ghost">Pause Motion</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card hero">
+      <div class="card-head">
+        <h2>Mach-Zehnder Photonic Phase-Mesh &amp; Observer Collapse</h2>
+        <div class="controls">
+          <select id="attackSelect" aria-label="Select attack vector">
+            <option value="nominal">Nominal Signed Fleet (+1 PROVEN)</option>
+            <option value="smuggle">HTTP Request Smuggling CWE-444 (-1 COLLAPSE)</option>
+            <option value="equiv">Byzantine Validator Equivocation (-1 COLLAPSE)</option>
+            <option value="replay">Replay / Nonce Reuse CWE-294 (-1 COLLAPSE)</option>
+            <option value="llm01">Indirect Prompt Injection LLM01 (-1 COLLAPSE)</option>
+            <option value="quantum">Harvest-Now-Decrypt-Later Quantum Probe</option>
+          </select>
+          <button id="runProbeBtn" type="button" class="btn-primary">Collapse Wavefunction</button>
+        </div>
+      </div>
+      <canvas id="mziCanvas" width="900" height="240"></canvas>
+      <div id="collapseTelemetry" class="telemetry mono">Loading live 3-node proof bundle...</div>
+    </section>
+
+    <section class="card">
+      <h2>3-Node VPS BFT Validators (Tailscale-Only)</h2>
+      <div id="validatorList" class="stack"></div>
+      <h2 class="mt">Silicon &amp; Post-Quantum Benchmarks (Zen 4 EPYC AVX-512)</h2>
+      <div id="benchGrid" class="bench-grid"></div>
+    </section>
+
+    <section class="card full" id="beforeAfterSection">
+      <div class="card-head">
+        <h2>Live Before-vs-After Exploit Proofs (Legacy Node vs Hardened Rust)</h2>
+        <div class="controls">
+          <span id="beforeAfterSummaryPill" class="pill warn">Loading before-after.json...</span>
+          <span id="beforeAfterMetaPill" class="pill">Ed25519 + ML-DSA-65</span>
+        </div>
+      </div>
+      <div id="beforeAfterSigDetail" class="telemetry mono">Verifying Ed25519 signature on before-after.json...</div>
+      <div id="beforeAfterGrid" class="ba-grid"></div>
+    </section>
+
+    <section class="card full" id="closureMatrixSection">
+      <div class="card-head">
+        <h2>Beeper &amp; Matrix CVE / Issue Closure Matrix (14 CVEs + 17 GitHub Issues)</h2>
+        <div class="controls">
+          <select id="closureFilter" aria-label="Filter closure matrix">
+            <option value="ALL">All 31 Entries (14 CVEs + 17 Issues)</option>
+            <option value="CVE">14 CVEs Only</option>
+            <option value="ISSUE">17 Beeper Issues Only</option>
+          </select>
+          <span id="closureSummaryPill" class="pill warn">Loading beeper-closure.json...</span>
+        </div>
+      </div>
+      <div id="closureSummaryDetail" class="telemetry mono">Loading architectural &amp; mitigation closure matrix...</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Kind / Component</th>
+              <th>Summary</th>
+              <th>Closure Status</th>
+              <th>Mitigation / Verification</th>
+            </tr>
+          </thead>
+          <tbody id="closureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card full">
+      <div class="card-head">
+        <h2>36 Bug-Bounty Classes Closed by Construction &amp; Verified Live</h2>
+        <div class="controls">
+          <select id="domainFilter" aria-label="Filter by domain">
+            <option value="ALL">All 36 Classes (Domains A-F)</option>
+            <option value="A:">Domain A — Memory &amp; Supply Chain</option>
+            <option value="B:">Domain B — Web &amp; Proxy Edge</option>
+            <option value="C:">Domain C — Post-Quantum &amp; BFT</option>
+            <option value="D:">Domain D — Messaging &amp; Matrix</option>
+            <option value="E:">Domain E — Kernel &amp; VPS Infra</option>
+            <option value="F:">Domain F — AI-Agent &amp; MDM</option>
+          </select>
+          <span id="summaryCount" class="pill ok">36 / 36</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Domain</th>
+              <th>CWE / Std</th>
+              <th>Attack Class</th>
+              <th>Defense Mechanism</th>
+              <th>Status</th>
+              <th>Latency</th>
+              <th>Evidence Hash</th>
+            </tr>
+          </thead>
+          <tbody id="bountyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js" defer></script>
+  <script src="./arena.js?v=1.0.0" defer></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Schrodinger Mesh 36-Class Red-Team Verifier every 60s
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

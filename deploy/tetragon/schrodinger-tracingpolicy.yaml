@@ -1,0 +1,24 @@
+# Cilium Tetragon TracingPolicy for Schrödinger Mesh 3-Node Validators
+# Monitors unexpected execve or socket egress from daka-shield-val-* containers.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: schrodinger-validator-guard
+spec:
+  kprobes:
+    - call: "sys_execve"
+      syscall: true
+      args:
+        - index: 0
+          type: "string"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "Prefix"
+              values:
+                - "/bin/sh"
+                - "/bin/bash"
+                - "/usr/bin/curl"
+                - "/usr/bin/wget"
+          matchActions:
+            - action: Post

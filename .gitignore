@@ -1,0 +1,11 @@
+# Build artifacts
+target/
+*.exe
+*.bak.*
+
+# Local planning & environment files
+specs/
+upstream/
+.env
+.env.local
+*.log

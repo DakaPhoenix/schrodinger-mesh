@@ -1,0 +1,250 @@
+{
+  "schema": "beeper-vuln-closure-v1",
+  "generatedAt": "2026-12-11T21:35:00.000Z",
+  "summary": {
+    "cveTotal": 14,
+    "issueTotal": 17,
+    "totalEntries": 31,
+    "architecturalEliminations": 21,
+    "mitigatedLocally": 7,
+    "upstreamTracked": 3
+  },
+  "cves": [
+    {
+      "id": "CVE-2026-102674",
+      "component": "Electron (<41.10.6 / 42.9.2 / 43.4.1)",
+      "summary": "Sandboxed top-level windows fail to inherit HTML sandbox restrictions",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "daka-beeper.exe (527872 B) uses pure-std Rust with zero Electron/Chromium windows; Arena uses strict CSP with zero inline scripts."
+    },
+    {
+      "id": "CVE-2026-102677",
+      "component": "Electron (<42.10.0 / 43.5.0)",
+      "summary": "Privilege escalation via sandboxed preload code cache poisoning",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Native Rust binaries contain no Electron preload scripts or V8 code cache."
+    },
+    {
+      "id": "CVE-2026-119407",
+      "component": "Element Web/Desktop (<1.12.32)",
+      "summary": "Auth bypass via guest credentials in URL fragment loadSession",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "DAKA_MATRIX_TOKEN is loaded solely from process env into RAM; URL-fragment session loading does not exist."
+    },
+    {
+      "id": "CVE-2026-145806",
+      "component": "Matrix Synapse",
+      "summary": "Unauthenticated open redirect via next_link on registration endpoints",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Sovereign homeserver runs Rust Tuwunel v2.1.0 with allow_registration=false rather than Python Synapse."
+    },
+    {
+      "id": "CVE-2026-45078",
+      "component": "Matrix Synapse (<1.152.1)",
+      "summary": "Local authenticated CPU starvation denial of service",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Replaced Python Synapse with Rust Tuwunel v2.1.0 + bounded Rust validator workers (WORKERS=16, 256 KiB payload cap)."
+    },
+    {
+      "id": "CVE-2026-45076",
+      "component": "Matrix Synapse (<1.152.1)",
+      "summary": "Malformed federated event breaks client history pagination",
+      "status": "MITIGATED_FEDERATION_BOUNDARY",
+      "mitigation": "Sovereign Tuwunel v2.1.0 closes open registration and isolates local state; strict JSON bounds checking enforced in daka-beeper."
+    },
+    {
+      "id": "CVE-2025-30355",
+      "component": "Matrix Synapse (<=1.127.0)",
+      "summary": "Federation DoS from event depth outside Canonical JSON integer range",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "No Synapse runtime; schrodinger-node validates strict u64 integer height and canonical_string JSON."
+    },
+    {
+      "id": "CVE-2024-31208",
+      "component": "Matrix Synapse (<1.105.1)",
+      "summary": "V2 state resolution CPU and DB growth denial of service",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "No Synapse v2 state-res engine; Rust ChainState enforces monotonic height and domain-separated Merkle roots."
+    },
+    {
+      "id": "CVE-2024-37302",
+      "component": "Matrix Synapse (<1.106)",
+      "summary": "Unbounded remote media download disk-fill denial of service",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Zero unauthenticated remote media caching; 256 KiB pre-parse cap verified by P1 (413 payload_too_large)."
+    },
+    {
+      "id": "CVE-2024-47080",
+      "component": "matrix-js-sdk (<=34.7.0)",
+      "summary": "sendSharedHistoryKeys (MSC3061) key interception by malicious homeserver",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Zero matrix-js-sdk dependency; explicit Matrix v3 endpoints without automatic MSC3061 history key forwarding."
+    },
+    {
+      "id": "CVE-2024-47824",
+      "component": "matrix-react-sdk (<3.102.0)",
+      "summary": "Historical encryption key exposure when inviting users",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Zero matrix-react-sdk dependency; read-only triage and Gate-11 boundaries eliminate rogue invite key sharing."
+    },
+    {
+      "id": "CVE-2023-4863",
+      "component": "libwebp (<1.3.2)",
+      "summary": "Heap buffer overflow in Huffman table building",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Pure-std Rust binaries link zero C/C++ libwebp decoders."
+    },
+    {
+      "id": "CVE-2023-5217",
+      "component": "libvpx (<1.13.1)",
+      "summary": "Heap buffer overflow in VP8/VP9 video codec",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Pure-std Rust binaries link zero C/C++ libvpx codecs; #![forbid(unsafe_code)] across service crates."
+    },
+    {
+      "id": "CVE-2022-39250",
+      "component": "matrix-js-sdk (<19.7.0)",
+      "summary": "SAS / cross-signing device identity confusion allowing impersonation",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Zero matrix-js-sdk; Ed25519 SPKI SHA-256 + ML-DSA-65 fingerprint pinning with constant-time ct_eq_bytes."
+    }
+  ],
+  "issues": [
+    {
+      "id": "beeper/cli#70",
+      "repo": "beeper/cli",
+      "title": "~250ms startup on every command, even beeper version",
+      "url": "https://github.com/beeper/cli/issues/70",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "daka-beeper.exe executes status-json in ~2.9 ms (~86x faster than 250 ms)."
+    },
+    {
+      "id": "beeper/cli#84",
+      "repo": "beeper/cli",
+      "title": "Headless Server: OAuth token verification times out, can't get a read-only token",
+      "url": "https://github.com/beeper/cli/issues/84",
+      "status": "MITIGATED_LOCALLY",
+      "mitigation": "Headless conhost.exe daemon reads DAKA_MATRIX_TOKEN from RAM env for Matrix v3 sync without interactive OAuth timeouts."
+    },
+    {
+      "id": "beeper/cli#68",
+      "repo": "beeper/cli",
+      "title": "fix(verify): avoid duplicate SAS confirmation on stale verification state",
+      "url": "https://github.com/beeper/cli/pull/68",
+      "status": "MITIGATED_LOCALLY",
+      "mitigation": "ReplayGuard + monotonic height + /schrodinger/collapse reject stale duplicate state."
+    },
+    {
+      "id": "beeper/cli#80",
+      "repo": "beeper/cli",
+      "title": "feat(chats): add --merged filter to list and search",
+      "url": "https://github.com/beeper/cli/pull/80",
+      "status": "MITIGATED_LOCALLY",
+      "mitigation": "Web UI & ernary.rs provide Q0-Q3 lane filters and unified triage across Matrix and Beeper routes."
+    },
+    {
+      "id": "beeper/cli#74",
+      "repo": "beeper/cli",
+      "title": "feat(chats): add merge and unmerge commands",
+      "url": "https://github.com/beeper/cli/pull/74",
+      "status": "UPSTREAM_TRACKED",
+      "mitigation": "Tracked via /api/upstream-diff while local triage groups rooms non-destructively."
+    },
+    {
+      "id": "beeper/cli#75",
+      "repo": "beeper/cli",
+      "title": "Gaps left after chats merge: for-me rename, start by participant ID, merge member edits, merged filter",
+      "url": "https://github.com/beeper/cli/issues/75",
+      "status": "MITIGATED_LOCALLY",
+      "mitigation": "Base-4 Morton QuadKey namespace partitioning isolates participants and networks cleanly."
+    },
+    {
+      "id": "beeper/cli#76",
+      "repo": "beeper/cli",
+      "title": "feat(chats): show labels in chats show",
+      "url": "https://github.com/beeper/cli/pull/76",
+      "status": "MITIGATED_LOCALLY",
+      "mitigation": ":23374 triage API and UI display Q0-Q3 lane labels and Gate-11 status badges."
+    },
+    {
+      "id": "beeper/cli#77",
+      "repo": "beeper/cli",
+      "title": "feat(labels): add create and delete commands",
+      "url": "https://github.com/beeper/cli/pull/77",
+      "status": "UPSTREAM_TRACKED",
+      "mitigation": "Tracked in /api/upstream-diff (16/52 v1 endpoint families ported); mutations require Gate-11 approval."
+    },
+    {
+      "id": "beeper/bridge-manager#94",
+      "repo": "beeper/bridge-manager",
+      "title": "Let self-hosted bridgev2 bridges register under their network type",
+      "url": "https://github.com/beeper/bridge-manager/pull/94",
+      "status": "MITIGATED_LOCALLY",
+      "mitigation": "bridges/daka-bridge-template Go bridgev2 template supports explicit self-hosted network registration."
+    },
+    {
+      "id": "beeper/bridge-manager#85",
+      "repo": "beeper/bridge-manager",
+      "title": "Add --min-age to delay bridge updates",
+      "url": "https://github.com/beeper/bridge-manager/pull/85",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "tools/auto-sync-beeper.ps1 implements -MinAgeHours alongside cargo test --release and atomic .bak rollback."
+    },
+    {
+      "id": "beeper/bridge-manager#79",
+      "repo": "beeper/bridge-manager",
+      "title": "Docker images are not tagged with versioned releases",
+      "url": "https://github.com/beeper/bridge-manager/issues/79",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Versioned v1.0.0 releases, SHA256SUMS, and pinned deploy/docker-vps stacks."
+    },
+    {
+      "id": "beeper/bridge-manager#76",
+      "repo": "beeper/bridge-manager",
+      "title": "add ai bridge",
+      "url": "https://github.com/beeper/bridge-manager/pull/76",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Native Q0AiBot/Q1SelfMesh lanes + universal mcp-server.mjs + agy-sdk adapter isolated from Q3HumanGate11."
+    },
+    {
+      "id": "beeper/bridge-manager#68",
+      "repo": "beeper/bridge-manager",
+      "title": "Packaging",
+      "url": "https://github.com/beeper/bridge-manager/pull/68",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Single-binary Rust releases, cross-compiled bbctl-linux-amd64, and packaged plugin/extension zips."
+    },
+    {
+      "id": "beeper/bridge-manager#64",
+      "repo": "beeper/bridge-manager",
+      "title": "Clarify bridge setup",
+      "url": "https://github.com/beeper/bridge-manager/pull/64",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "Documented .env.example, README.md, Go bridgev2 template, and 1-command self-host kits."
+    },
+    {
+      "id": "beeper/bridge-manager#62",
+      "repo": "beeper/bridge-manager",
+      "title": "catch a signal to restart an errored bridge",
+      "url": "https://github.com/beeper/bridge-manager/issues/62",
+      "status": "MITIGATED_LOCALLY",
+      "mitigation": "Tropical (min, +) failover routing + auto-sync-beeper.ps1 health verification and .bak rollback."
+    },
+    {
+      "id": "beeper/bridge-manager#53",
+      "repo": "beeper/bridge-manager",
+      "title": "Bluebubbles-iMessage bridge repeatedly closing websockets connection with unexpected EOF",
+      "url": "https://github.com/beeper/bridge-manager/issues/53",
+      "status": "UPSTREAM_TRACKED",
+      "mitigation": "Isolated inside Q3HumanGate11; upstream EOFs fail closed without disrupting :23374 Matrix/mesh routes."
+    },
+    {
+      "id": "beeper/bridge-manager#52",
+      "repo": "beeper/bridge-manager",
+      "title": "Relocating config.yaml for bridges",
+      "url": "https://github.com/beeper/bridge-manager/issues/52",
+      "status": "ARCHITECTURAL_ELIMINATION",
+      "mitigation": "All root/config paths env-configurable via DAKA_BEEPER_ROOT, DAKA_GLYPHS_PATH, DAKA_MATRIX_URL, and DAKA_FABRIC_URL."
+    }
+  ]
+}

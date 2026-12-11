@@ -1,0 +1,9 @@
+[Unit]
+Description=Schrodinger Mesh 36-Class Red-Team Verifier & Arena Proof Publisher
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/schrodinger-mesh/deploy/vps-validators/publish-arena.sh
+StandardOutput=journal
+StandardError=journal

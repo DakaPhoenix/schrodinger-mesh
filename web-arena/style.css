@@ -1,0 +1,99 @@
+.ba-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ba-card {
+  background: #0b111c;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ba-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ba-id {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.ba-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.ba-cwe {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ba-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ba-side {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #182336;
+  background: #080d16;
+}
+
+.ba-side.legacy {
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.ba-side.rust {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.ba-side-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.ba-side-val {
+  font-size: 12px;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.ba-delta {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+#closureMatrixSection .table-wrap {
+  margin-top: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+@media (max-width: 1100px) {
+  .ba-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ba-grid,
+  .ba-compare {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,11 @@
+[package]
+name = "arena-wasm"
+version = "0.1.0"
+edition = "2024"
+description = "WASM32 client-side MZI photonic interference & Merkle proof verifier for mdm.dakaphx.cloud/arena/."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+radix-kernel = { path = "../radix-kernel" }
