@@ -250,10 +250,28 @@
     });
   }
 
+  function renderSelfAudit() {
+    var grid = document.getElementById("selfAuditGrid");
+    var items = (state.riskData && state.riskData.selfAuditClosures) || [];
+    if (!grid || items.length === 0) return;
+    grid.textContent = "";
+
+    items.forEach(function (item) {
+      var card = el("article", "card");
+      card.appendChild(el("div", "pill pill-green", item.id + " // " + item.cwe + " FIXED"));
+      card.appendChild(el("h3", "", item.target));
+      card.appendChild(el("p", "", "Finding: " + item.finding));
+      card.appendChild(el("p", "", "Remediation: " + item.fix));
+      card.appendChild(el("p", "", "Verification: " + item.verification));
+      grid.appendChild(card);
+    });
+  }
+
   function hydrateLiveStatus() {
     if (state.beforeAfter) {
       var pc = document.getElementById("proofCountStat");
-      if (pc) pc.textContent = state.beforeAfter.passed + " / 6 Live Proofs";
+      var totalP = (state.beforeAfter.total || (state.beforeAfter.proofs && state.beforeAfter.proofs.length) || 10);
+      if (pc) pc.textContent = state.beforeAfter.passed + " / " + totalP + " Live Proofs";
     }
     if (state.closure && state.closure.summary) {
       var cp = document.getElementById("liveClosurePill");
@@ -350,6 +368,7 @@
       renderGlossaryCards("");
       renderClosureTable();
       renderBenchmarks();
+      renderSelfAudit();
       hydrateLiveStatus();
     });
   });

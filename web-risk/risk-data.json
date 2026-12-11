@@ -349,5 +349,71 @@
       "citationUrl": "https://nvd.nist.gov/vuln/detail/CVE-2022-39250",
       "citationText": "NIST NVD CVE-2022-39250"
     }
+  ],
+  "selfAuditClosures": [
+    {
+      "id": "SELF-01",
+      "cwe": "CWE-306",
+      "target": "deploy/cloudflare-agent/src/index.ts",
+      "finding": "Cloudflare Worker /api/*, /mcp, and /agents/* routes failed open when RELAY_SHARED_TOKEN was unset.",
+      "fix": "Enforced mandatory RELAY_SHARED_TOKEN Bearer authentication; unconfigured secrets fail closed with HTTP 503 RELAY_AUTH_NOT_CONFIGURED while leaving only GET /health public (reporting authConfigured).",
+      "verification": "Live HTTPS probes to the deployed daka-sovereign-agent Cloudflare Worker returned 200 on /health and 503 RELAY_AUTH_NOT_CONFIGURED on /api/status and /mcp."
+    },
+    {
+      "id": "SELF-02",
+      "cwe": "CWE-208",
+      "target": "deploy/cloudflare-agent/src/index.ts",
+      "finding": "Bearer token equality check used JS !== string short-circuiting instead of constant-time comparison.",
+      "fix": "Replaced string comparison with ctEqual(a, b) UTF-8 byte XOR accumulator over TextEncoder.",
+      "verification": "Type-checked via tsc --noEmit and deployed cleanly to Cloudflare Workers production."
+    },
+    {
+      "id": "SELF-03",
+      "cwe": "CWE-863",
+      "target": "deploy/cloudflare-agent/src/index.ts",
+      "finding": "Gate-11 network classifier matched q0_/bot/self prefixes before checking blocked human network names, letting crafted names like whatsapp-bot or q0_signal bypass lock.",
+      "fix": "Reordered isHumanGate11Network to check HUMAN_BLOCKED_NETWORKS (expanded with matrix) before bot/q0 hints.",
+      "verification": "Type-checked and deployed to Cloudflare Workers Durable Object gateway."
+    },
+    {
+      "id": "SELF-04",
+      "cwe": "CWE-190 / CWE-400",
+      "target": "daka-beeper/src/server.rs",
+      "finding": "read_http_request lacked a 32 KiB header cap and checked arithmetic before reading Content-Length bodies, risking integer overflow or large allocations.",
+      "fix": "Added MAX_HEADER_BYTES = 32 KiB (431), MAX_BODY_BYTES = 256 KiB (413), and checked_add body bounds before reading.",
+      "verification": "Verified in cargo test (22/22 pass) and raw TCP Content-Length: 999999999 probe on live 127.0.0.1:23374 returning HTTP 413."
+    },
+    {
+      "id": "SELF-05",
+      "cwe": "CWE-444",
+      "target": "daka-beeper/src/server.rs",
+      "finding": "HTTP parser accepted ambiguous Transfer-Encoding or duplicate Content-Length headers without explicit smuggling rejection.",
+      "fix": "Rejected Transfer-Encoding, TE+CL conflicts, and duplicate Content-Length with deterministic HTTP 400 smuggling error codes.",
+      "verification": "Raw TCP duplicate CL and TE+CL probes against live 127.0.0.1:23374 both returned HTTP 400."
+    },
+    {
+      "id": "SELF-06",
+      "cwe": "CWE-693 / CWE-346",
+      "target": "daka-beeper/src/server.rs",
+      "finding": "Daemon responses lacked defense-in-depth framing headers and optional specific browser extension ID pinning.",
+      "fix": "Added X-Frame-Options: DENY, Referrer-Policy: no-referrer, strict Content-Security-Policy headers, plus optional DAKA_ALLOWED_EXTENSION_IDS allowlist pinning.",
+      "verification": "Live HTTP /health confirmed headers; extension Origin allowed (200) and untrusted Origin rejected (403)."
+    },
+    {
+      "id": "SELF-07",
+      "cwe": "CWE-200",
+      "target": "schrodinger-node/src/main.rs",
+      "finding": "Zero-PII guard skipped colon-containing tokens (!tok.contains(':')), allowing mailto:user@domain strings to evade 422 blocking.",
+      "fix": "Normalized mailto: prefixes and wrapper brackets before linear email scan while preserving Matrix @user:server exclusion.",
+      "verification": "Proved live in Proof P9: __proto__ + mailto: blocked with HTTP 422 pii_or_secret_rejected."
+    },
+    {
+      "id": "SELF-08",
+      "cwe": "CWE-431",
+      "target": "schrodinger-node/src/main.rs",
+      "finding": "Validator TCP parser capped HTTP headers at 64 KiB, allowing 40 KiB header floods through when first added to Proof P9.",
+      "fix": "Tightened MAX_HEADER_BYTES from 64 KiB to 32 KiB so oversized header floods terminate pre-dispatch with HTTP 431 headers_too_large.",
+      "verification": "Caught by live Proof P9 adversarial harness and re-verified after rebuild."
+    }
   ]
 }

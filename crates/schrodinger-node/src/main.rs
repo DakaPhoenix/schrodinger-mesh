@@ -23,6 +23,7 @@ use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+const MAX_HEADER_BYTES: usize = 32 * 1024;
 const MAX_BODY_BYTES: usize = 256 * 1024;
 const WORKERS: usize = 16;
 const MAX_KEEPALIVE: usize = 64;
@@ -98,15 +99,18 @@ fn contains_pii_or_secret(val: &Value, path: &str) -> Option<String> {
             if lower.contains("-----begin ") && lower.contains("private key-----") {
                 return Some(format!("Private key material detected in {path}"));
             }
-            // Email heuristic matching validator-server.mjs
-            for tok in s.split_whitespace() {
-                if let Some((local, dom)) = tok.split_once('@')
+            // Email heuristic: catch mailto: and angle-bracketed email addresses while allowing Matrix room/user IDs
+            for raw_tok in s.split_whitespace() {
+                let clean = raw_tok
+                    .trim_matches(|c: char| matches!(c, '<' | '>' | ',' | ';' | '"' | '\'' | '(' | ')'));
+                let stripped = clean.strip_prefix("mailto:").unwrap_or(clean);
+                if let Some((local, dom)) = stripped.split_once('@')
                     && !local.is_empty()
                     && dom.contains('.')
                     && !dom.starts_with('.')
                     && !dom.ends_with('.')
-                    && !tok.starts_with('!')
-                    && !tok.contains(':')
+                    && !stripped.starts_with('!')
+                    && !(clean.starts_with('@') && dom.contains(':'))
                 {
                     return Some(format!("Email address detected in {path}"));
                 }
@@ -659,7 +663,7 @@ fn read_request(stream: &mut TcpStream, carry: &mut Vec<u8>) -> ParseReq {
             Ok(0) | Err(_) => return ParseReq::Eof,
             Ok(n) => {
                 carry.extend_from_slice(&buf[..n]);
-                if carry.len() > 64 * 1024 {
+                if carry.len() > MAX_HEADER_BYTES {
                     return ParseReq::Error(431, "headers_too_large");
                 }
             }

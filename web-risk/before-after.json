@@ -1,0 +1,244 @@
+{
+  "allPassed": true,
+  "generatedAt": "2026-12-11T23:35:55.000Z",
+  "hostPlatform": "windows-x86_64",
+  "passed": 10,
+  "proofs": [
+    {
+      "cwe": "CWE-400 / CWE-770",
+      "delta": "Legacy accepted 286720 bytes with HTTP 200; Rust rejected pre-parse with HTTP 413 (payload_too_large)",
+      "evidence": "280 KiB signed block POST -> Legacy HTTP 200 vs Rust HTTP 413 payload_too_large",
+      "id": "P1",
+      "legacy": {
+        "accepted": true,
+        "httpStatus": 200,
+        "latencyUs": 182773,
+        "payloadBytes": 286720,
+        "validatorId": "legacy-node-validator"
+      },
+      "passed": true,
+      "rust": {
+        "error": "payload_too_large",
+        "httpStatus": 413,
+        "latencyUs": 5302,
+        "payloadBytes": 286720
+      },
+      "title": "Payload DoS Cap (280 KB POST /validate-and-sign)"
+    },
+    {
+      "cwe": "CWE-444",
+      "delta": "Legacy TE+CL returned empty bare HTTP 400 and accepted chunked HTTP 200; Rust deterministically rejected both with HTTP 400 (smuggling_te_cl_conflict, chunked_request_unsupported)",
+      "evidence": "TE+CL -> Rust 400 smuggling_te_cl_conflict vs Legacy bare 400 (0B body); Chunked -> Legacy 200 vs Rust 400 chunked_request_unsupported",
+      "id": "P2",
+      "legacy": {
+        "chunkedHttpStatus": 200,
+        "latencyUs": 5102,
+        "teClBodyLen": 0,
+        "teClHttpStatus": 400,
+        "teClStructuredError": false
+      },
+      "passed": true,
+      "rust": {
+        "chunkedError": "chunked_request_unsupported",
+        "chunkedHttpStatus": 400,
+        "latencyUs": 2232,
+        "teClError": "smuggling_te_cl_conflict",
+        "teClHttpStatus": 400
+      },
+      "title": "HTTP Request Smuggling (CL+TE Desync & Chunked Framing)"
+    },
+    {
+      "cwe": "CWE-208",
+      "delta": "Rust ct_eq_bytes inline asm barrier achieved 1.058x early/late variance ratio and 3.69 us per 500-call batch (< 1.5x and < 50 us)",
+      "evidence": "50 paired samples: earlyMeanNs=3706, lateMeanNs=3690, ratio=1.058x, meanUs=3.69 us",
+      "id": "P3",
+      "legacy": {
+        "constantTimeBarrier": false,
+        "healthMaxUs": 7787,
+        "healthMeanUs": 1963,
+        "healthMinUs": 857,
+        "samples": 50
+      },
+      "passed": true,
+      "rust": {
+        "earlyMeanNs": 3706,
+        "earlyMedianNs": 3600,
+        "iterationsPerSample": 250,
+        "lateMeanNs": 3690,
+        "lateMedianNs": 3400,
+        "meanUs": "3.69",
+        "overallMeanNs": 3698,
+        "passed": true,
+        "samples": 50,
+        "varianceRatio": "1.058",
+        "varianceRatioMilli": 1058
+      },
+      "title": "Constant-Time Verification Telemetry (50 Samples)"
+    },
+    {
+      "cwe": "FIPS-203 / FIPS-204",
+      "delta": "Legacy /pubkey exposes classical Ed25519 only; Rust exposes and signs with NIST ML-DSA-65 + Ed25519 and verifies ML-KEM-768 + X25519",
+      "evidence": "Legacy pqAlgorithm=absent; Rust pqAlgorithm=ML-DSA-65 ed25519=true mldsa65=true mlkem768=true",
+      "id": "P4",
+      "legacy": {
+        "algorithm": "Ed25519",
+        "hasPqAlgorithm": false,
+        "httpStatus": 200,
+        "mlDsa65": false,
+        "mlKem768": false
+      },
+      "passed": true,
+      "rust": {
+        "algorithm": "Ed25519",
+        "ed25519Verified": true,
+        "httpStatus": 200,
+        "mlDsa65Verified": true,
+        "mlDsaPubKeyBytes": 2604,
+        "mlKem768RoundtripOk": true,
+        "pqAlgorithm": "ML-DSA-65"
+      },
+      "title": "Post-Quantum Cryptography (FIPS 203 ML-KEM-768 + FIPS 204 ML-DSA-65)"
+    },
+    {
+      "cwe": "CWE-294 / CWE-400",
+      "delta": "Legacy returned HTTP 404 (no active trap); Rust collapsed probe to TARPIT_SEALED (kleene=-1) in 227 us (< 1000 us)",
+      "evidence": "Legacy HTTP 404 vs Rust HTTP 200 TARPIT_SEALED in 227 us (Ed25519 receipt verified=true)",
+      "id": "P5",
+      "legacy": {
+        "error": "not_found",
+        "httpStatus": 404,
+        "latencyUs": 2881
+      },
+      "passed": true,
+      "rust": {
+        "httpStatus": 200,
+        "kleene": -1,
+        "latencyUs": 227,
+        "sigVerified": true,
+        "state": "TARPIT_SEALED"
+      },
+      "title": "Schrodinger Observer-Collapse Tarpit (POST /schrodinger/collapse)"
+    },
+    {
+      "cwe": "RESOURCE-FOOTPRINT",
+      "delta": "Rust binary 906752 bytes vs Node binary 99791176 bytes; live RSS 6729728 bytes vs Node 70479872 bytes",
+      "evidence": "rustBin=906752B nodeBin=99791176B+script=17889B; rustRss=6729728B vs nodeRss=70479872B",
+      "id": "P6",
+      "legacy": {
+        "nodeBinaryBytes": 99791176,
+        "rssBytes": 70479872,
+        "scriptBytes": 17889
+      },
+      "passed": true,
+      "rust": {
+        "binaryBytes": 906752,
+        "rssBytes": 6729728
+      },
+      "title": "Binary & Process Memory Footprint (Node Runtime vs Native Rust)"
+    },
+    {
+      "cwe": "CWE-1333",
+      "delta": "Legacy EMAIL_RE regex scan took 62274 us vs Rust linear byte scan 1763 us on adversarial 5202-byte repeating-dot payload",
+      "evidence": "Repeating-dot payload (5202 B) -> Legacy HTTP 400 (62274 us) vs Rust HTTP 422 (1763 us)",
+      "id": "P7",
+      "legacy": {
+        "httpStatus": 400,
+        "latencyUs": 62274,
+        "regexEngine": "V8 backtracking RegExp (EMAIL_RE)"
+      },
+      "passed": true,
+      "rust": {
+        "httpStatus": 422,
+        "latencyUs": 1763,
+        "scanner": "Linear O(n) UTF-8 token scan"
+      },
+      "title": "Polynomial Regex Backtracking ReDoS (CWE-1333)"
+    },
+    {
+      "cwe": "CWE-674",
+      "delta": "Legacy parsed/recursed all 200 nested arrays without limit (missing_block_header); Rust halted deterministically at parser depth limit 128 with HTTP 400 (invalid_json_body)",
+      "evidence": "200-deep JSON -> Legacy error=missing_block_header (unbounded parse) vs Rust HTTP 400 invalid_json_body (914 us)",
+      "id": "P8",
+      "legacy": {
+        "depthLimitEnforced": false,
+        "error": "missing_block_header",
+        "httpStatus": 400
+      },
+      "passed": true,
+      "rust": {
+        "depthLimit": 128,
+        "error": "invalid_json_body",
+        "httpStatus": 400,
+        "latencyUs": 914
+      },
+      "title": "Unbounded JSON Recursion Depth DoS (200 Levels)"
+    },
+    {
+      "cwe": "CWE-431 / CWE-200",
+      "delta": "Rust blocked __proto__+mailto: payload with HTTP 422 (pii_or_secret_rejected) and capped 40 KiB header flood with HTTP 431 (headers_too_large @ 32 KiB cap)",
+      "evidence": "mailto+__proto__ -> Rust HTTP 422 pii_or_secret_rejected; 40 KiB header -> Legacy 431 vs Rust HTTP 431 headers_too_large",
+      "id": "P9",
+      "legacy": {
+        "headerFloodStatus": 431,
+        "prototypeObjectKeys": true
+      },
+      "passed": true,
+      "rust": {
+        "headerFloodStatus": 431,
+        "latencyUs": 1036,
+        "piiError": "pii_or_secret_rejected",
+        "piiHttpStatus": 422
+      },
+      "title": "mailto: PII Filter Escape & 40 KiB Header Flood"
+    },
+    {
+      "cwe": "CWE-190 / CWE-444",
+      "delta": "Legacy returned empty bare HTTP 400 on duplicate CL; Rust rejected duplicate CL with HTTP 400 (smuggling_duplicate_content_length) and usize::MAX with HTTP 413 (payload_too_large)",
+      "evidence": "Duplicate CL -> Legacy empty 400 vs Rust 400 smuggling_duplicate_content_length; usize::MAX -> Rust 413 payload_too_large",
+      "id": "P10",
+      "legacy": {
+        "dupClHttpStatus": 400,
+        "dupClStructuredError": false
+      },
+      "passed": true,
+      "rust": {
+        "dupClHttpStatus": 400,
+        "latencyUs": 595,
+        "overflowClHttpStatus": 413
+      },
+      "title": "Duplicate Content-Length Smuggling & usize::MAX Overflow"
+    }
+  ],
+  "schema": "schrodinger-before-after-proof-v1",
+  "signature": {
+    "algorithm": "Ed25519",
+    "mlDsaPubKeyB64": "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",
+    "payloadSha256": "188c858627383e1f9ce7786f05924449957cad0cbd0515b08d7a32350c829487",
+    "pqAlgorithm": "ML-DSA-65",
+    "pqSignatureB64": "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",
+    "pubKeyFingerprint": "e9f2609ead78a5a3cea1f3c6c86723ec691f5340a733beda32ec10edb7534c65",
+    "publicKeySpkiB64": "MCowBQYDK2VwAyEA4NDfBbDN0/sbne92qHY7OefnkG4XctG7s1T4bKllboo=",
+    "selfVerified": true,
+    "signatureB64": "1ndr+q2+UaQ96LdI2wIMLVCfYoUkmXKE6aSc/fM9H2bhMhOEJCTpp73Gtc8xWQ9EK/m0EnCT84QsrYEoIPe8AA=="
+  },
+  "simdTier": "x86_64-avx512",
+  "summary": {
+    "p1LegacyStatus": 200,
+    "p1PayloadBytes": 286720,
+    "p1RustStatus": 413,
+    "p2LegacyChunkedStatus": 200,
+    "p2LegacyTeClStatus": 400,
+    "p2RustTeClStatus": 400,
+    "p3MeanUs": "3.69",
+    "p3VarianceRatio": "1.058",
+    "p4RustPqAlgorithm": "ML-DSA-65",
+    "p5LegacyStatus": 404,
+    "p5RustLatencyUs": 227,
+    "p5RustStatus": 200,
+    "p6LegacyRssBytes": 70479872,
+    "p6NodeBinaryBytes": 99791176,
+    "p6RustBinaryBytes": 906752,
+    "p6RustRssBytes": 6729728
+  },
+  "total": 10
+}

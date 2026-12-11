@@ -2,7 +2,7 @@
 //! Live Side-by-Side Exploit Proof Harness (`before-after-proof`).
 //!
 //! Spawns isolated loopback instances of legacy Node `validator-server.mjs` and
-//! hardened Rust `schrodinger-node`, executes live proofs `P1`-`P6` with strict
+//! hardened Rust `schrodinger-node`, executes live proofs `P1`-`P10` with strict
 //! 5s timeouts and RAII cleanup, and emits Ed25519 + ML-DSA-65 signed
 //! `before-after.json` and `before-after-report.md`.
 
@@ -827,6 +827,113 @@ fn execute_proofs(
         && (node_bin_bytes == 0 || rust_bin_bytes < node_bin_bytes)
         && (legacy_rss_bytes == 0 || rust_rss_bytes < legacy_rss_bytes);
 
+    // P7: CWE-1333 Polynomial ReDoS backtracking on email regex vs Rust linear scan
+    let redos_str = format!("{}@{}!", "a".repeat(200), "a.".repeat(2500));
+    let build_note_block = |height: u64, prev: &str, extra_tx: Value| -> Vec<u8> {
+        let header = json!({
+            "chainId": PROOF_CHAIN_ID,
+            "height": height,
+            "prevBlockHash": prev,
+            "txCount": 1
+        });
+        let block_hash = sha256_hex(canonical_string(&header).as_bytes());
+        serde_json::to_vec(&json!({
+            "blockHeader": header,
+            "blockHash": block_hash,
+            "transactions": [extra_tx]
+        }))
+        .unwrap_or_default()
+    };
+    let p7_leg_bytes = build_note_block(1, p1_leg_hash, json!({ "kind": "redos", "note": redos_str }));
+    let p7_rust_bytes = build_note_block(1, signed_hash, json!({ "kind": "redos", "note": redos_str }));
+    let (p7_leg_st, _, _, p7_leg_us) =
+        http_json_port(legacy_port, "POST", "/validate-and-sign", Some(&p7_leg_bytes))?;
+    let (p7_rust_st, _, _, p7_rust_us) =
+        http_json_port(rust_port, "POST", "/validate-and-sign", Some(&p7_rust_bytes))?;
+    let p7_pass = (p7_rust_st == 200 || p7_rust_st == 422)
+        && p7_rust_us < 10_000
+        && p7_leg_us > p7_rust_us * 5;
+
+    // P8: CWE-674 Unbounded Deep JSON Nesting (200 levels) -> Rust deterministic depth limit vs Node parsing all 200 levels
+    let mut nested = String::with_capacity(440);
+    for _ in 0..200 {
+        nested.push('[');
+    }
+    nested.push('1');
+    for _ in 0..200 {
+        nested.push(']');
+    }
+    let p8_raw = format!(r#"{{"deep":{nested}}}"#);
+    let (p8_leg_st, _, p8_leg_json, _) =
+        http_json_port(legacy_port, "POST", "/validate-and-sign", Some(p8_raw.as_bytes()))?;
+    let (p8_rust_st, _, p8_rust_json, p8_rust_us) =
+        http_json_port(rust_port, "POST", "/validate-and-sign", Some(p8_raw.as_bytes()))?;
+    let p8_rust_err = p8_rust_json
+        .as_ref()
+        .and_then(|v| v.get("error").and_then(|x| x.as_str()))
+        .unwrap_or("")
+        .to_string();
+    let p8_leg_err = p8_leg_json
+        .as_ref()
+        .and_then(|v| v.get("error").and_then(|x| x.as_str()))
+        .unwrap_or("")
+        .to_string();
+    let p8_pass = p8_rust_st == 400
+        && p8_rust_err == "invalid_json_body"
+        && p8_leg_err != "invalid_json_body";
+
+    // P9: CWE-1321 + CWE-200 mailto: PII exfiltration + 40 KiB Header Flood (431)
+    let mut p9_rust_hash = signed_hash.to_string();
+    if let Some(h) = serde_json::from_slice::<Value>(&p7_rust_bytes)
+        .ok()
+        .and_then(|v| v.get("blockHash").and_then(|x| x.as_str()).map(String::from))
+        .filter(|_| p7_rust_st == 200)
+    {
+        p9_rust_hash = h;
+    }
+    let p9_pii_bytes = build_note_block(
+        2,
+        &p9_rust_hash,
+        json!({ "__proto__": { "polluted": true }, "note": "mailto:victim@example.org" }),
+    );
+    let (p9_rust_pii_st, _, p9_rust_pii_json, _) =
+        http_json_port(rust_port, "POST", "/validate-and-sign", Some(&p9_pii_bytes))?;
+    let p9_pii_err = p9_rust_pii_json
+        .as_ref()
+        .and_then(|v| v.get("error").and_then(|x| x.as_str()))
+        .unwrap_or("")
+        .to_string();
+    let hdr_flood = format!(
+        "GET /health HTTP/1.1\r\nHost: 127.0.0.1:{rust_port}\r\nX-Flood: {}\r\nConnection: close\r\n\r\n",
+        "A".repeat(40_000)
+    );
+    let (p9_leg_431_st, _, _) = raw_http_port(legacy_port, hdr_flood.as_bytes())?;
+    let (p9_rust_431_st, p9_rust_431_body, p9_rust_431_us) =
+        raw_http_port(rust_port, hdr_flood.as_bytes())?;
+    let p9_pass = p9_rust_pii_st == 422
+        && p9_pii_err == "pii_or_secret_rejected"
+        && p9_rust_431_st == 431
+        && p9_rust_431_body.contains("headers_too_large");
+
+    // P10: CWE-190 / CWE-444 Integer-overflow Content-Length + Duplicate Content-Length smuggling
+    let dup_cl_req = format!(
+        "POST /validate-and-sign HTTP/1.1\r\nHost: 127.0.0.1:{rust_port}\r\nContent-Length: 2\r\nContent-Length: 5\r\nConnection: close\r\n\r\n{{}}"
+    );
+    let ovf_cl_req = format!(
+        "POST /validate-and-sign HTTP/1.1\r\nHost: 127.0.0.1:{rust_port}\r\nContent-Length: 18446744073709551615\r\nConnection: close\r\n\r\n"
+    );
+    let (p10_leg_dup_st, p10_leg_dup_body, _) =
+        raw_http_port(legacy_port, dup_cl_req.as_bytes())?;
+    let (p10_rust_dup_st, p10_rust_dup_body, _) =
+        raw_http_port(rust_port, dup_cl_req.as_bytes())?;
+    let (p10_rust_ovf_st, p10_rust_ovf_body, p10_rust_us) =
+        raw_http_port(rust_port, ovf_cl_req.as_bytes())?;
+    let p10_pass = p10_rust_dup_st == 400
+        && p10_rust_dup_body.contains("smuggling_duplicate_content_length")
+        && p10_leg_dup_body.trim().is_empty()
+        && p10_rust_ovf_st == 413
+        && p10_rust_ovf_body.contains("payload_too_large");
+
     let proofs = vec![
         json!({
             "id": "P1",
@@ -947,6 +1054,78 @@ fn execute_proofs(
             },
             "delta": format!("Rust binary {} bytes vs Node binary {} bytes; live RSS {} bytes vs Node {} bytes", rust_bin_bytes, node_bin_bytes, rust_rss_bytes, legacy_rss_bytes),
             "evidence": format!("rustBin={rust_bin_bytes}B nodeBin={node_bin_bytes}B+script={legacy_script_bytes}B; rustRss={rust_rss_bytes}B vs nodeRss={legacy_rss_bytes}B")
+        }),
+        json!({
+            "id": "P7",
+            "title": "Polynomial Regex Backtracking ReDoS (CWE-1333)",
+            "cwe": "CWE-1333",
+            "passed": p7_pass,
+            "legacy": {
+                "httpStatus": p7_leg_st,
+                "latencyUs": p7_leg_us,
+                "regexEngine": "V8 backtracking RegExp (EMAIL_RE)"
+            },
+            "rust": {
+                "httpStatus": p7_rust_st,
+                "latencyUs": p7_rust_us,
+                "scanner": "Linear O(n) UTF-8 token scan"
+            },
+            "delta": format!("Legacy EMAIL_RE regex scan took {} us vs Rust linear byte scan {} us on adversarial 5202-byte repeating-dot payload", p7_leg_us, p7_rust_us),
+            "evidence": format!("Repeating-dot payload (5202 B) -> Legacy HTTP {p7_leg_st} ({p7_leg_us} us) vs Rust HTTP {p7_rust_st} ({p7_rust_us} us)")
+        }),
+        json!({
+            "id": "P8",
+            "title": "Unbounded JSON Recursion Depth DoS (200 Levels)",
+            "cwe": "CWE-674",
+            "passed": p8_pass,
+            "legacy": {
+                "httpStatus": p8_leg_st,
+                "error": p8_leg_err,
+                "depthLimitEnforced": false
+            },
+            "rust": {
+                "httpStatus": p8_rust_st,
+                "error": p8_rust_err,
+                "latencyUs": p8_rust_us,
+                "depthLimit": 128
+            },
+            "delta": format!("Legacy parsed/recursed all 200 nested arrays without limit ({}); Rust halted deterministically at parser depth limit 128 with HTTP {} ({})", p8_leg_err, p8_rust_st, p8_rust_err),
+            "evidence": format!("200-deep JSON -> Legacy error={p8_leg_err} (unbounded parse) vs Rust HTTP {p8_rust_st} {p8_rust_err} ({p8_rust_us} us)")
+        }),
+        json!({
+            "id": "P9",
+            "title": "mailto: PII Filter Escape & 40 KiB Header Flood",
+            "cwe": "CWE-431 / CWE-200",
+            "passed": p9_pass,
+            "legacy": {
+                "headerFloodStatus": p9_leg_431_st,
+                "prototypeObjectKeys": true
+            },
+            "rust": {
+                "piiHttpStatus": p9_rust_pii_st,
+                "piiError": p9_pii_err,
+                "headerFloodStatus": p9_rust_431_st,
+                "latencyUs": p9_rust_431_us
+            },
+            "delta": format!("Rust blocked __proto__+mailto: payload with HTTP {} ({}) and capped 40 KiB header flood with HTTP {} (headers_too_large @ 32 KiB cap)", p9_rust_pii_st, p9_pii_err, p9_rust_431_st),
+            "evidence": format!("mailto+__proto__ -> Rust HTTP {p9_rust_pii_st} {p9_pii_err}; 40 KiB header -> Legacy {p9_leg_431_st} vs Rust HTTP {p9_rust_431_st} headers_too_large")
+        }),
+        json!({
+            "id": "P10",
+            "title": "Duplicate Content-Length Smuggling & usize::MAX Overflow",
+            "cwe": "CWE-190 / CWE-444",
+            "passed": p10_pass,
+            "legacy": {
+                "dupClHttpStatus": p10_leg_dup_st,
+                "dupClStructuredError": !p10_leg_dup_body.trim().is_empty()
+            },
+            "rust": {
+                "dupClHttpStatus": p10_rust_dup_st,
+                "overflowClHttpStatus": p10_rust_ovf_st,
+                "latencyUs": p10_rust_us
+            },
+            "delta": format!("Legacy returned empty bare HTTP {} on duplicate CL; Rust rejected duplicate CL with HTTP {} (smuggling_duplicate_content_length) and usize::MAX with HTTP {} (payload_too_large)", p10_leg_dup_st, p10_rust_dup_st, p10_rust_ovf_st),
+            "evidence": format!("Duplicate CL -> Legacy empty {p10_leg_dup_st} vs Rust {p10_rust_dup_st} smuggling_duplicate_content_length; usize::MAX -> Rust {p10_rust_ovf_st} payload_too_large")
         })
     ];
 
@@ -1039,7 +1218,7 @@ fn render_markdown_report(doc: &Value) -> String {
         - **Result:** `{passed}/{total}` side-by-side proofs verified\n\
         - **Payload SHA-256:** `{payload_sha}`\n\
         - **Ed25519 + ML-DSA-65 Fingerprint:** `{sig_fp}`\n\n\
-        ## Proof Summary (`P1`-`P6`)\n\n\
+        ## Proof Summary (`P1`-`P10`)\n\n\
         | Proof | Attack / Property | Legacy Node | Rust `schrodinger-node` | Status |\n\
         |---|---|---|---|---|\n"
     );

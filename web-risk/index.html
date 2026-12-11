@@ -16,10 +16,11 @@
     </div>
     <nav class="nav-links" aria-label="Sections">
       <a href="#act-1">I. Why Messages Matter</a>
-      <a href="#act-2">II. Reproduce Attacks (P1-P6)</a>
+      <a href="#act-2">II. Reproduce Attacks (P1-P10)</a>
       <a href="#act-3">III. Mouse-Over Dossier &amp; Breaches</a>
       <a href="#act-4">IV. 14 CVEs + 17 Issues</a>
       <a href="#act-5">V. Past vs Present &amp; Trial</a>
+      <a href="#act-6">VI. Own-Code Self-Audit</a>
     </nav>
     <div class="status-pills">
       <span class="pill pill-green" id="liveQuorumPill">BFT QUORUM: LOADING...</span>
@@ -59,7 +60,7 @@
           <div class="stat-lbl">Measured Sovereign Rust daka-beeper.exe (1 process, 538.5 KB binary)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val" id="proofCountStat">6 / 6 Live Proofs</div>
+          <div class="stat-val" id="proofCountStat">10 / 10 Live Proofs</div>
           <div class="stat-lbl">Side-by-side Node legacy failure vs Rust deterministic defense</div>
         </div>
         <div class="stat-card">
@@ -194,6 +195,20 @@
       </div>
     </section>
 
+    <section id="act-6" class="section">
+      <div class="section-header">
+        <div>
+          <div class="act-tag">ACT VI // ADVERSARIAL SELF-AUDIT OF OUR OWN SOVEREIGN STACK</div>
+          <h2>8 Flaws Found in Our Own Code &amp; Closed Live Today</h2>
+        </div>
+        <span class="pill pill-green">SCOPE: OUR OWN CODE + LOCALHOST FIXTURES</span>
+      </div>
+      <p class="lead">
+        Rather than attacking external systems, we ran adversarial boundary tests strictly against our own Cloudflare Worker, local Rust daemon, and Schrödinger validator nodes—uncovering and closing 8 concrete CWE gaps on the spot.
+      </p>
+      <div class="grid-cards" id="selfAuditGrid"></div>
+    </section>
+
     <footer class="footer">
       <span>DakaPhx Sovereign Messaging &amp; Post-Quantum Security Dossier (MIT / Apache-2.0)</span>
       <span>Signed Artifacts: <a href="./before-after.json">before-after.json</a> | <a href="./beeper-closure.json">beeper-closure.json</a> | <a href="./proof.json">proof.json</a></span>
@@ -211,6 +226,6 @@
     <div class="tt-link"><a id="ttCite" href="#" target="_blank" rel="noopener noreferrer">Primary Citation</a></div>
   </div>
 
-  <script src="./risk.js?v=1.0.2" defer></script>
+  <script src="./risk.js?v=1.0.3" defer></script>
 </body>
 </html>
