@@ -1,0 +1,111 @@
+{
+    "schema":  "daka-beeper-vs-beeper2-v1",
+    "generatedAt":  "2026-12-12T00:31:35Z",
+    "oldBeeper":  {
+                      "name":  "Electron Beeper Desktop (:23373)",
+                      "processCount":  8,
+                      "workingSetMb":  1605.18,
+                      "privateMemoryMb":  1579.48,
+                      "installDiskMb":  550.63,
+                      "installFileCount":  124,
+                      "accountsLatencyMs":  {
+                                                "status":  200,
+                                                "samples":  18,
+                                                "minMs":  4.311,
+                                                "p50Ms":  7.824,
+                                                "p95Ms":  12.372,
+                                                "maxMs":  100.311
+                                            },
+                      "hasCsp":  false,
+                      "hasXFrameOptions":  false,
+                      "hasNosniff":  false,
+                      "evilOriginStatus":  401,
+                      "evilOriginAcao":  "https://evil.example",
+                      "randExtStatus":  401,
+                      "unauthStatus":  401,
+                      "traceStatus":  404,
+                      "traversalStatus":  200
+                  },
+    "newBeeper2":  {
+                       "name":  "Rust Beeper2 Sovereign (:23374)",
+                       "processCount":  1,
+                       "workingSetMb":  5.24,
+                       "privateMemoryMb":  1.64,
+                       "binaryBytes":  589312,
+                       "binaryMb":  0.562,
+                       "externalCrates":  0,
+                       "unsafeBlocks":  0,
+                       "coldStartMs":  1306.41,
+                       "healthLatencyMs":  {
+                                               "status":  200,
+                                               "samples":  18,
+                                               "minMs":  2.217,
+                                               "p50Ms":  3.223,
+                                               "p95Ms":  6.43,
+                                               "maxMs":  6.644
+                                           },
+                       "metricsLatencyMs":  {
+                                                "status":  200,
+                                                "samples":  18,
+                                                "minMs":  2.524,
+                                                "p50Ms":  4.683,
+                                                "p95Ms":  7.061,
+                                                "maxMs":  10.107
+                                            },
+                       "ernaryLatencyMs":  {
+                                               "status":  200,
+                                               "samples":  18,
+                                               "minMs":  2.212,
+                                               "p50Ms":  3.326,
+                                               "p95Ms":  6.04,
+                                               "maxMs":  6.923
+                                           },
+                       "routeLatencyMs":  {
+                                              "status":  200,
+                                              "samples":  18,
+                                              "minMs":  87.393,
+                                              "p50Ms":  93.568,
+                                              "p95Ms":  144.986,
+                                              "maxMs":  150.526
+                                          },
+                       "vulnMatrixLatencyMs":  {
+                                                   "status":  200,
+                                                   "samples":  18,
+                                                   "minMs":  4.371,
+                                                   "p50Ms":  7.055,
+                                                   "p95Ms":  10.461,
+                                                   "maxMs":  11.172
+                                               },
+                       "tuwunelVersionsMs":  {
+                                                 "status":  200,
+                                                 "samples":  10,
+                                                 "minMs":  85.831,
+                                                 "p50Ms":  88.111,
+                                                 "p95Ms":  91.986,
+                                                 "maxMs":  97.215
+                                             },
+                       "hasZeroInlineCsp":  true,
+                       "cspHeader":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; connect-src \u0027self\u0027; base-uri \u0027none\u0027; form-action \u0027none\u0027; object-src \u0027none\u0027; frame-ancestors \u0027none\u0027",
+                       "hasXFrameOptions":  true,
+                       "hasNosniff":  true,
+                       "hasHttpOnlyCookie":  true,
+                       "evilOriginStatus":  403,
+                       "randExtStatus":  403,
+                       "pinnedExtStatus":  200,
+                       "unauthStatus":  401,
+                       "traceStatus":  405,
+                       "traversalStatus":  400,
+                       "gate11ExitCode":  11,
+                       "selfTestOk":  true
+                   },
+    "deltas":  {
+                   "ramReductionFactor":  306.3,
+                   "diskReductionFactor":  979.8,
+                   "p50SpeedupFactor":  2.35,
+                   "adversarialProofs":  "12 / 12 (P1-P12)",
+                   "redteamSuite":  "36 / 36",
+                   "cveAndIssueClosures":  31,
+                   "selfAuditClosures":  10,
+                   "hardeningChecklist":  50
+               }
+}

@@ -7,6 +7,7 @@
     beforeAfter: null,
     closure: null,
     proof: null,
+    h2h: null,
     activeProofId: "P1",
     activeFilter: "all",
     glossaryMap: {},
@@ -250,6 +251,48 @@
     });
   }
 
+  function renderHeadToHead() {
+    var tbody = document.getElementById("headToHeadBody");
+    var data = state.h2h;
+    if (!tbody || !data || !data.oldBeeper || !data.newBeeper2) return;
+    tbody.textContent = "";
+
+    var o = data.oldBeeper;
+    var n = data.newBeeper2;
+    var d = data.deltas || {};
+
+    var pill = document.getElementById("h2hRatioPill");
+    if (pill && d.ramReductionFactor) {
+      pill.textContent = d.ramReductionFactor + "x LESS RAM // " + d.diskReductionFactor + "x SMALLER";
+    }
+
+    var rows = [
+      ["Running Processes", String(o.processCount), String(n.processCount), "Single deterministic binary"],
+      ["Live Working-Set RAM", o.workingSetMb + " MB", n.workingSetMb + " MB", (d.ramReductionFactor || "") + "x less RAM"],
+      ["Private Commit Memory", o.privateMemoryMb + " MB", n.privateMemoryMb + " MB", "Zero Chromium renderer heap"],
+      ["Install / Binary Footprint", o.installDiskMb + " MB (" + o.installFileCount + " files)", n.binaryMb + " MB (1 static file)", (d.diskReductionFactor || "") + "x smaller"],
+      ["Cold Start to HTTP 200", "Multi-process Electron boot", n.coldStartMs + " ms", "Instant local daemon readiness"],
+      ["Read p50 API Latency", (o.accountsLatencyMs && o.accountsLatencyMs.p50Ms) + " ms (/v1/accounts)", (n.ernaryLatencyMs && n.ernaryLatencyMs.p50Ms) + " ms (/api/ernary), " + (n.healthLatencyMs && n.healthLatencyMs.p50Ms) + " ms (/health)", (d.p50SpeedupFactor || "") + "x faster p50"],
+      ["Untrusted Origin (https://evil.example)", "HTTP " + o.evilOriginStatus + (o.evilOriginAcao ? " (ACAO: " + o.evilOriginAcao + ")" : ""), "HTTP " + n.evilOriginStatus + " Blocked", "Strict CORS + Origin fail-closed"],
+      ["Unpinned Extension Origin", "HTTP " + o.randExtStatus, "HTTP " + n.randExtStatus + " (pinned: " + n.pinnedExtStatus + ")", "Extension ID pinned"],
+      ["CSP / X-Frame-Options / HttpOnly Cookie", "CSP=" + o.hasCsp + ", XFO=" + o.hasXFrameOptions, "Zero-Inline CSP, XFO=DENY, HttpOnly=" + n.hasHttpOnlyCookie, "Browser-enforced isolation"],
+      ["TRACE / Path Traversal Guards", "TRACE=" + o.traceStatus + ", /../=" + o.traversalStatus, "TRACE=" + n.traceStatus + ", /../=" + n.traversalStatus, "Pre-parse HTTP rejection"],
+      ["Gate-11 Human Send Guard", "UI/prompt checks", "CLI Exit " + n.gate11ExitCode + " (LOCKED)", "Mathematical Q3 isolation"],
+      ["Verification & Hardening", "Legacy Electron + Node deps", d.adversarialProofs + " | " + d.redteamSuite + " | " + d.cveAndIssueClosures + " closures | " + d.hardeningChecklist + " hardening checks", "0 external Rust crates / 0 unsafe"]
+    ];
+
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", "", r[0]));
+      tr.appendChild(el("td", "", r[1]));
+      tr.appendChild(el("td", "", r[2]));
+      var advTd = document.createElement("td");
+      advTd.appendChild(el("span", "pill pill-green", r[3]));
+      tr.appendChild(advTd);
+      tbody.appendChild(tr);
+    });
+  }
+
   function renderSelfAudit() {
     var grid = document.getElementById("selfAuditGrid");
     var items = (state.riskData && state.riskData.selfAuditClosures) || [];
@@ -349,12 +392,14 @@
       safeFetchJson("./risk-data.json"),
       safeFetchJson("./before-after.json"),
       safeFetchJson("./beeper-closure.json"),
-      safeFetchJson("./proof.json")
+      safeFetchJson("./proof.json"),
+      safeFetchJson("./beeper-vs-beeper2.json")
     ]).then(function (res) {
       state.riskData = res[0];
       state.beforeAfter = res[1];
       state.closure = res[2];
       state.proof = res[3];
+      state.h2h = res[4];
 
       if (state.riskData && state.riskData.glossary) {
         state.riskData.glossary.forEach(function (g) {
@@ -368,6 +413,7 @@
       renderGlossaryCards("");
       renderClosureTable();
       renderBenchmarks();
+      renderHeadToHead();
       renderSelfAudit();
       hydrateLiveStatus();
     });

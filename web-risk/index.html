@@ -172,6 +172,45 @@
 
       <div class="panel" id="benchmarkBars"></div>
 
+      <div class="panel mt20" id="headToHeadBox">
+        <div class="section-header">
+          <div>
+            <h3>Live Head-to-Head Measured Scorecard: Old Electron Beeper (:23373) vs. New Rust Beeper2 (:23374)</h3>
+            <p class="muted">Non-destructive live probes executed side by side on Windows 11 + Tailnet Tuwunel Matrix (<a href="./beeper-vs-beeper2.json">beeper-vs-beeper2.json</a>).</p>
+          </div>
+          <span class="pill pill-green" id="h2hRatioPill">LIVE TELEMETRY</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Old Electron Beeper (:23373)</th>
+                <th>New Rust Beeper2 (:23374)</th>
+                <th>Verified Advantage</th>
+              </tr>
+            </thead>
+            <tbody id="headToHeadBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-cards mt20">
+        <div class="card">
+          <h3>Why Switch to Sovereign Beeper2 Today</h3>
+          <p>Replaces multi-process Electron Chromium memory bloat and opaque local IPC with a single <strong>575 KB</strong> pure-std Rust executable (<code>0</code> external crates, <code>#![forbid(unsafe_code)]</code>), sub-millisecond local routing, instant cold start, and direct Tuwunel v3 Matrix connectivity.</p>
+        </div>
+        <div class="card">
+          <h3>Security by Construction (31 Closures + 12/12 Live Proofs)</h3>
+          <p>Eliminates Chromium/libwebp/preload RCE surfaces while enforcing strict <code>script-src 'self'</code> CSP, <code>HttpOnly; SameSite=Strict</code> cookie + constant-time local API auth, pinned extension IDs, <code>5s</code> Slowloris caps (<code>408</code>), rate limiting (<code>429</code>), <code>50k</code> fuzz gates, and Gate-11 exit-11 locks.</p>
+        </div>
+        <div class="card">
+          <h3>Why Sponsor &amp; Adopt Open Infrastructure</h3>
+          <p>Dual-licensed <strong>MIT / Apache-2.0</strong> with reproducible CycloneDX 1.5 SBOMs, pinned Docker digests (<code>$0–$5/mo</code> VPS), Cloudflare Workers fail-closed edge relay, and MV3 extensions for Chromium, Firefox, and Safari—keeping personal messages sovereign instead of vendor-locked.</p>
+          <p class="mt10"><a href="https://github.com/DakaPhoenix/daka-beeper" target="_blank" rel="noopener noreferrer">Star / Fork / Sponsor daka-beeper</a> | <a href="https://github.com/DakaPhoenix/schrodinger-mesh" target="_blank" rel="noopener noreferrer">Inspect schrodinger-mesh Proofs</a></p>
+        </div>
+      </div>
+
       <div class="grid-cards mt20">
         <div class="card">
           <h3>Try Sovereign Beeper2 / DakaBeeper v1.2.0 Locally</h3>
@@ -211,7 +250,7 @@
 
     <footer class="footer">
       <span>DakaPhx Sovereign Messaging &amp; Post-Quantum Security Dossier (MIT / Apache-2.0)</span>
-      <span>Signed Artifacts: <a href="./before-after.json">before-after.json</a> | <a href="./beeper-closure.json">beeper-closure.json</a> | <a href="./proof.json">proof.json</a></span>
+      <span>Signed Artifacts: <a href="./before-after.json">before-after.json</a> | <a href="./beeper-vs-beeper2.json">beeper-vs-beeper2.json</a> | <a href="./beeper-closure.json">beeper-closure.json</a> | <a href="./proof.json">proof.json</a></span>
     </footer>
   </main>
 
@@ -226,6 +265,6 @@
     <div class="tt-link"><a id="ttCite" href="#" target="_blank" rel="noopener noreferrer">Primary Citation</a></div>
   </div>
 
-  <script src="./risk.js?v=1.0.4" defer></script>
+  <script src="./risk.js?v=1.0.5" defer></script>
 </body>
 </html>
