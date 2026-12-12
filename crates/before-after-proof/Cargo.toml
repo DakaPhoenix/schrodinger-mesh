@@ -5,7 +5,7 @@ edition = "2024"
 description = "Side-by-side live exploit proof harness comparing legacy Node.js validator-server against hardened Rust schrodinger-node."
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 pq-crypto = { path = "../pq-crypto" }
 radix-kernel = { path = "../radix-kernel" }
 serde_json = "1"
