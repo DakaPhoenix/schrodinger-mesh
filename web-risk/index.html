@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>RISK DOSSIER // Our Lives, Our Messages, Our Sovereign Cure</title>
-  <link rel="stylesheet" href="./risk.css?v=1.0.1" />
+  <link rel="stylesheet" href="./risk.css?v=1.0.2" />
 </head>
 <body>
   <div class="scanline" aria-hidden="true"></div>
@@ -16,7 +16,7 @@
     </div>
     <nav class="nav-links" aria-label="Sections">
       <a href="#act-1">I. Why Messages Matter</a>
-      <a href="#act-2">II. Reproduce Attacks (P1-P10)</a>
+      <a href="#act-2">II. Reproduce Attacks (P1-P12)</a>
       <a href="#act-3">III. Mouse-Over Dossier &amp; Breaches</a>
       <a href="#act-4">IV. 14 CVEs + 17 Issues</a>
       <a href="#act-5">V. Past vs Present &amp; Trial</a>
@@ -60,7 +60,7 @@
           <div class="stat-lbl">Measured Sovereign Rust daka-beeper.exe (1 process, 538.5 KB binary)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-val" id="proofCountStat">10 / 10 Live Proofs</div>
+          <div class="stat-val" id="proofCountStat">12 / 12 Live Proofs</div>
           <div class="stat-lbl">Side-by-side Node legacy failure vs Rust deterministic defense</div>
         </div>
         <div class="stat-card">
@@ -79,7 +79,7 @@
         <button type="button" class="btn-action" id="replayAttackBtn">REPLAY LIVE TRACE</button>
       </div>
       <p class="lead">
-        These six proofs (<code>P1</code>–<code>P6</code>) are not hypothetical slides. Our Rust harness spawns real isolated legacy Node.js validator code side by side with hardened Rust <code>schrodinger-node</code> over loopback TCP, runs each attack, and signs the transcript with Ed25519 + <span class="glossary-term" tabindex="0" data-term="ML-DSA-65">ML-DSA-65</span>. Select any proof below:
+        Twelve live proofs (<code>P1</code>–<code>P12</code>) spawn real isolated legacy Node.js validator code side by side with hardened Rust <code>schrodinger-node</code> over loopback TCP, execute each attack, and sign the transcript with Ed25519 + <span class="glossary-term" tabindex="0" data-term="ML-DSA-65">ML-DSA-65</span>. Select any proof below:
       </p>
 
       <div class="theater-tabs" id="proofTabs" role="tablist"></div>
@@ -99,7 +99,7 @@
         </div>
       </div>
 
-      <div class="card" style="margin-top: 16px;">
+      <div class="card mt16">
         <h3>Verify Yourself on Any Workstation (MIT / Apache-2.0 Open Source)</h3>
         <div class="copy-row">
           <code>git clone https://github.com/DakaPhoenix/schrodinger-mesh.git &amp;&amp; cd schrodinger-mesh &amp;&amp; cargo run --release -p before-after-proof</code>
@@ -120,10 +120,10 @@
         Real incidents prove why messaging parsers and key management cannot remain wrapped in bloated JavaScript and Python stacks. Notice <span class="glossary-term" tabindex="0" data-term="Catastrophic Backtracking ReDoS (CWE-1333)">CWE-1333 ReDoS</span>, <span class="glossary-term" tabindex="0" data-term="Timing Side-Channel (CWE-208)">CWE-208 timing leaks</span>, <span class="glossary-term" tabindex="0" data-term="Harvest-Now-Decrypt-Later">Harvest-Now-Decrypt-Later interception</span>, <span class="glossary-term" tabindex="0" data-term="Matrix E2EE Identity Spoof (CVE-2022-39250)">Matrix identity substitution</span>, and <span class="glossary-term" tabindex="0" data-term="Preload Cache Poisoning (CVE-2026-102677)">Electron preload poisoning</span>.
       </p>
 
-      <h3 style="margin-top: 18px;">Real-World Breaches &amp; Historical Precedents</h3>
+      <h3 class="mt18">Real-World Breaches &amp; Historical Precedents</h3>
       <div class="grid-cards" id="infamyGrid"></div>
 
-      <h3 style="margin-top: 28px;">Interactive Forensic Keyword Vault (Hover Any Term in Prose or Inspect Full Cards Below)</h3>
+      <h3 class="mt28">Interactive Forensic Keyword Vault (Hover Any Term in Prose or Inspect Full Cards Below)</h3>
       <div class="grid-cards" id="glossaryGrid"></div>
     </section>
 
@@ -155,7 +155,7 @@
         </table>
       </div>
 
-      <div class="panel" style="margin-top: 20px;">
+      <div class="panel mt20">
         <div class="pill pill-cyan">LIVE 60s AUTONOMOUS QUORUM FEED (./proof.json)</div>
         <h3 id="liveRedteamHeading">Loading 3-of-3 BFT Red-Team Proof...</h3>
         <pre class="wire" id="liveRedteamSummary">Fetching live signed validator proof...</pre>
@@ -172,15 +172,15 @@
 
       <div class="panel" id="benchmarkBars"></div>
 
-      <div class="grid-cards" style="margin-top: 20px;">
+      <div class="grid-cards mt20">
         <div class="card">
-          <h3>Try Sovereign DakaBeeper v1.0.1 Locally</h3>
-          <p>Run the 538.5 KB Rust daemon on <code>127.0.0.1:23374</code> with <span class="glossary-term" tabindex="0" data-term="Balanced Ternary">Balanced Ternary</span>, <span class="glossary-term" tabindex="0" data-term="Kleene 3-Valued Logic">Kleene K3</span>, <span class="glossary-term" tabindex="0" data-term="Quaternary Gate-11">Gate-11</span>, <span class="glossary-term" tabindex="0" data-term="Tropical (min,+) Semiring">Tropical failover</span>, and <span class="glossary-term" tabindex="0" data-term="Morton QuadKeys">Morton QuadKeys</span>.</p>
+          <h3>Try Sovereign Beeper2 / DakaBeeper v1.2.0 Locally</h3>
+          <p>Run the pure-std Rust daemon on <code>127.0.0.1:23374</code> with <span class="glossary-term" tabindex="0" data-term="Balanced Ternary">Balanced Ternary</span>, <span class="glossary-term" tabindex="0" data-term="Kleene 3-Valued Logic">Kleene K3</span>, <span class="glossary-term" tabindex="0" data-term="Quaternary Gate-11">Gate-11</span>, <span class="glossary-term" tabindex="0" data-term="Tropical (min,+) Semiring">Tropical failover</span>, and <span class="glossary-term" tabindex="0" data-term="Morton QuadKeys">Morton QuadKeys</span>.</p>
           <div class="copy-row">
             <code>git clone https://github.com/DakaPhoenix/daka-beeper.git &amp;&amp; cd daka-beeper &amp;&amp; cargo run --release -- serve --port 23374</code>
             <button type="button" class="copy-btn" data-copy="git clone https://github.com/DakaPhoenix/daka-beeper.git && cd daka-beeper && cargo run --release -- serve --port 23374">Copy</button>
           </div>
-          <p style="margin-top: 10px;"><a href="https://github.com/DakaPhoenix/daka-beeper/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Download daka-beeper v1.0.1 + SHA256SUMS</a></p>
+          <p class="mt10"><a href="https://github.com/DakaPhoenix/daka-beeper/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">Download daka-beeper + Extension Bundles + SHA256SUMS</a></p>
         </div>
 
         <div class="card">
@@ -190,7 +190,7 @@
             <code>cd deploy/docker-vps &amp;&amp; bash install.sh</code>
             <button type="button" class="copy-btn" data-copy="cd deploy/docker-vps && bash install.sh">Copy</button>
           </div>
-          <p style="margin-top: 10px;"><a href="https://github.com/DakaPhoenix/schrodinger-mesh/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Download schrodinger-mesh v1.0.1 + Proof Suite</a> | <a href="https://mdm.dakaphx.cloud/arena/" target="_blank" rel="noopener noreferrer">Live WebGPU Arena</a></p>
+          <p class="mt10"><a href="https://github.com/DakaPhoenix/schrodinger-mesh/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Download schrodinger-mesh v1.0.1 + Proof Suite</a> | <a href="https://mdm.dakaphx.cloud/arena/" target="_blank" rel="noopener noreferrer">Live WebGPU Arena</a></p>
         </div>
       </div>
     </section>
@@ -199,7 +199,7 @@
       <div class="section-header">
         <div>
           <div class="act-tag">ACT VI // ADVERSARIAL SELF-AUDIT OF OUR OWN SOVEREIGN STACK</div>
-          <h2>8 Flaws Found in Our Own Code &amp; Closed Live Today</h2>
+          <h2>10 Own-Code &amp; Launch Plugs Verified Live Today (P1–P12 + 50 Improvements)</h2>
         </div>
         <span class="pill pill-green">SCOPE: OUR OWN CODE + LOCALHOST FIXTURES</span>
       </div>
@@ -226,6 +226,6 @@
     <div class="tt-link"><a id="ttCite" href="#" target="_blank" rel="noopener noreferrer">Primary Citation</a></div>
   </div>
 
-  <script src="./risk.js?v=1.0.3" defer></script>
+  <script src="./risk.js?v=1.0.4" defer></script>
 </body>
 </html>

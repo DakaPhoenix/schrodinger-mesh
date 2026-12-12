@@ -68,7 +68,7 @@ pub fn kleene_fleet_verdict(trits: &[Trit]) -> (Trit, &'static str) {
 
 /// Packs 5 balanced trits per byte (`3^5 = 243 < 256`).
 pub fn pack_trits(trits: &[Trit]) -> Vec<u8> {
-    let mut out = Vec::with_capacity((trits.len() + 4) / 5);
+    let mut out = Vec::with_capacity(trits.len().div_ceil(5));
     for ch in trits.chunks(5) {
         let mut b = 0u8;
         let mut w = 1u8;
@@ -134,7 +134,7 @@ impl QuadLane {
 }
 
 pub fn pack_quads(lanes: &[QuadLane]) -> Vec<u8> {
-    let mut out = Vec::with_capacity((lanes.len() + 3) / 4);
+    let mut out = Vec::with_capacity(lanes.len().div_ceil(4));
     for ch in lanes.chunks(4) {
         let mut b = 0u8;
         for (i, &q) in ch.iter().enumerate() {
@@ -215,18 +215,18 @@ pub fn hdc_fingerprint_256(states: &[(&str, Trit)]) -> [i8; 256] {
             h ^= b as u64;
             h = h.wrapping_mul(0x100000001b3);
         }
-        for i in 0..256 {
+        for (i, slot) in acc.iter_mut().enumerate() {
             h ^= (i as u64).wrapping_add(0x9e3779b97f4a7c15);
             h = h.wrapping_mul(0xbf58476d1ce4e5b9);
             let basis = if (h >> 63) == 1 { 1 } else { -1 };
-            acc[i] += v * basis;
+            *slot += v * basis;
         }
     }
     let mut fp = [0i8; 256];
-    for i in 0..256 {
-        fp[i] = if acc[i] > 0 {
+    for (dst, &src) in fp.iter_mut().zip(acc.iter()) {
+        *dst = if src > 0 {
             1
-        } else if acc[i] < 0 {
+        } else if src < 0 {
             -1
         } else {
             0

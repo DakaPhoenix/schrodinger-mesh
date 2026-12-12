@@ -183,8 +183,7 @@ pub fn kleene_min_i8(trits: &[i8]) -> i8 {
 unsafe fn kleene_min_avx2(trits: &[i8]) -> i8 {
     use core::arch::x86_64::*;
     let mut vmin = _mm256_set1_epi8(1);
-    let chunks = trits.chunks_exact(32);
-    let rem = chunks.remainder();
+    let (chunks, rem) = trits.as_chunks::<32>();
     for ch in chunks {
         // SAFETY: `ch` is guaranteed 32 bytes by `chunks_exact(32)`.
         let v = unsafe { _mm256_loadu_si256(ch.as_ptr() as *const __m256i) };

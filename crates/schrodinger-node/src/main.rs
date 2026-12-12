@@ -19,12 +19,16 @@ use std::fs::{self, OpenOptions};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::TrySendError;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const MAX_HEADER_BYTES: usize = 32 * 1024;
 const MAX_BODY_BYTES: usize = 256 * 1024;
+const MAX_HEADERS: usize = 64;
+const MAX_REQ_DURATION: Duration = Duration::from_secs(5);
+const MAX_CONN_QUEUE: usize = 128;
 const WORKERS: usize = 16;
 const MAX_KEEPALIVE: usize = 64;
 
@@ -652,16 +656,63 @@ enum ParseReq {
     Eof,
 }
 
-/// Strict canonical HTTP/1.1 parser rejecting Request Smuggling (`CWE-444`: TE+CL or duplicate CL).
+fn is_safe_path(target: &str) -> bool {
+    let path = target.split('?').next().unwrap_or(target);
+    let lower = path.to_ascii_lowercase();
+    !path.is_empty()
+        && path.starts_with('/')
+        && !path.contains('\\')
+        && !path.contains('\0')
+        && !path.contains("..")
+        && !lower.contains("%2e%2e")
+        && !lower.contains("%5c")
+        && !lower.contains("%00")
+}
+
+/// Strict canonical HTTP/1.1 parser rejecting Request Smuggling (`CWE-444`), Slowloris (`CWE-400`), and traversal.
 fn read_request(stream: &mut TcpStream, carry: &mut Vec<u8>) -> ParseReq {
+    let started = Instant::now();
     let mut buf = [0u8; 4096];
     let hdr_end = loop {
         if let Some(pos) = carry.windows(4).position(|w| w == b"\r\n\r\n") {
             break pos;
         }
+        let Some(rem) = MAX_REQ_DURATION.checked_sub(started.elapsed()) else {
+            return ParseReq::Error(408, "request_timeout");
+        };
+        let timeout = if carry.is_empty() {
+            Duration::from_secs(10)
+        } else {
+            rem.min(Duration::from_millis(2500))
+                .max(Duration::from_millis(50))
+        };
+        let _ = stream.set_read_timeout(Some(timeout));
         match stream.read(&mut buf) {
-            Ok(0) | Err(_) => return ParseReq::Eof,
+            Ok(0) => {
+                return if carry.is_empty() {
+                    ParseReq::Eof
+                } else {
+                    ParseReq::Error(400, "incomplete_request")
+                };
+            }
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) =>
+            {
+                if carry.is_empty() {
+                    return ParseReq::Eof;
+                }
+                if started.elapsed() >= MAX_REQ_DURATION {
+                    return ParseReq::Error(408, "request_timeout");
+                }
+            }
+            Err(_) => return ParseReq::Eof,
             Ok(n) => {
+                if buf[..n].contains(&0) {
+                    return ParseReq::Error(400, "invalid_header_chars");
+                }
                 carry.extend_from_slice(&buf[..n]);
                 if carry.len() > MAX_HEADER_BYTES {
                     return ParseReq::Error(431, "headers_too_large");
@@ -676,34 +727,55 @@ fn read_request(stream: &mut TcpStream, carry: &mut Vec<u8>) -> ParseReq {
         return ParseReq::Error(400, "empty_request_line");
     };
     let mut parts = req_line.split_whitespace();
-    let (Some(method), Some(target)) = (parts.next(), parts.next()) else {
+    let (Some(method), Some(target), Some(ver), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
         return ParseReq::Error(400, "malformed_request_line");
     };
+    if ver != "HTTP/1.1" && ver != "HTTP/1.0" {
+        return ParseReq::Error(505, "http_version_not_supported");
+    }
     let method = method.to_ascii_uppercase();
     let target = target.to_string();
+    if !is_safe_path(&target) {
+        return ParseReq::Error(400, "invalid_path");
+    }
 
     let mut content_len: Option<usize> = None;
     let mut has_te = false;
-    let mut close = false;
+    let mut close = ver == "HTTP/1.0";
+    let mut hdr_count = 0usize;
 
     for line in lines {
-        if let Some((k, v)) = line.split_once(':') {
-            let kl = k.trim().to_ascii_lowercase();
-            let vl = v.trim();
-            if kl == "transfer-encoding" {
-                has_te = true;
-            } else if kl == "content-length" {
-                if content_len.is_some() {
-                    return ParseReq::Error(400, "smuggling_duplicate_content_length");
-                }
-                match vl.parse::<usize>() {
-                    Ok(n) => content_len = Some(n),
-                    Err(_) => return ParseReq::Error(400, "invalid_content_length"),
-                }
-            } else if kl == "connection" && vl.eq_ignore_ascii_case("close") {
-                close = true;
-            }
+        hdr_count += 1;
+        if hdr_count > MAX_HEADERS {
+            return ParseReq::Error(431, "too_many_headers");
         }
+        if line.bytes().any(|b| matches!(b, b'\r' | b'\n' | 0)) {
+            return ParseReq::Error(400, "invalid_header_chars");
+        }
+        let Some((k, v)) = line.split_once(':') else {
+            return ParseReq::Error(400, "malformed_header");
+        };
+        let kl = k.trim().to_ascii_lowercase();
+        let vl = v.trim();
+        if kl == "transfer-encoding" {
+            has_te = true;
+        } else if kl == "content-length" {
+            if content_len.is_some() {
+                return ParseReq::Error(400, "smuggling_duplicate_content_length");
+            }
+            match vl.parse::<usize>() {
+                Ok(n) => content_len = Some(n),
+                Err(_) => return ParseReq::Error(413, "payload_too_large"),
+            }
+        } else if kl == "connection" && vl.eq_ignore_ascii_case("close") {
+            close = true;
+        }
+    }
+
+    if !matches!(method.as_str(), "GET" | "HEAD" | "POST") {
+        return ParseReq::Error(405, "method_not_allowed");
     }
 
     if has_te && content_len.is_some() {
@@ -719,14 +791,35 @@ fn read_request(stream: &mut TcpStream, carry: &mut Vec<u8>) -> ParseReq {
     }
 
     let body_start = hdr_end + 4;
-    while carry.len() < body_start + body_len {
+    let Some(total_needed) = body_start.checked_add(body_len) else {
+        return ParseReq::Error(413, "payload_too_large");
+    };
+    while carry.len() < total_needed {
+        let Some(rem) = MAX_REQ_DURATION.checked_sub(started.elapsed()) else {
+            return ParseReq::Error(408, "request_timeout");
+        };
+        let _ = stream.set_read_timeout(Some(
+            rem.min(Duration::from_millis(2500))
+                .max(Duration::from_millis(50)),
+        ));
         match stream.read(&mut buf) {
-            Ok(0) | Err(_) => return ParseReq::Eof,
+            Ok(0) => return ParseReq::Error(400, "incomplete_body"),
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) =>
+            {
+                if started.elapsed() >= MAX_REQ_DURATION {
+                    return ParseReq::Error(408, "request_timeout");
+                }
+            }
+            Err(_) => return ParseReq::Error(400, "incomplete_body"),
             Ok(n) => carry.extend_from_slice(&buf[..n]),
         }
     }
-    let body = carry[body_start..body_start + body_len].to_vec();
-    carry.drain(..body_start + body_len);
+    let body = carry[body_start..total_needed].to_vec();
+    carry.drain(..total_needed);
 
     ParseReq::Ok {
         method,
@@ -736,30 +829,47 @@ fn read_request(stream: &mut TcpStream, carry: &mut Vec<u8>) -> ParseReq {
     }
 }
 
-fn write_json_resp(stream: &mut TcpStream, status: u16, body: &Value, close: bool) {
+fn write_json_resp(
+    stream: &mut TcpStream,
+    status: u16,
+    body: &Value,
+    close: bool,
+    head_only: bool,
+) {
     let reason = match status {
         200 => "OK",
         400 => "Bad Request",
         404 => "Not Found",
+        405 => "Method Not Allowed",
+        408 => "Request Timeout",
         409 => "Conflict",
         413 => "Payload Too Large",
         422 => "Unprocessable Entity",
+        429 => "Too Many Requests",
         431 => "Request Header Fields Too Large",
+        503 => "Service Unavailable",
+        505 => "HTTP Version Not Supported",
         _ => "Internal Server Error",
     };
     let payload = serde_json::to_string(body).unwrap_or_else(|_| "{}".to_string());
     let conn = if close { "close" } else { "keep-alive" };
+    let allow_hdr = if status == 405 {
+        "Allow: GET, HEAD, POST\r\n"
+    } else {
+        ""
+    };
     let hdr = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {}\r\nConnection: {conn}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n",
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {}\r\nConnection: {conn}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nPermissions-Policy: camera=(), microphone=(), geolocation=(), usb=()\r\nContent-Security-Policy: default-src 'none'; frame-ancestors 'none'\r\n{allow_hdr}\r\n",
         payload.len()
     );
     let _ = stream.write_all(hdr.as_bytes());
-    let _ = stream.write_all(payload.as_bytes());
+    if !head_only {
+        let _ = stream.write_all(payload.as_bytes());
+    }
 }
 
 fn handle_conn(mut stream: TcpStream, ctx: Arc<NodeCtx>) {
     let _ = stream.set_nodelay(true);
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
 
     let mut carry = Vec::with_capacity(4096);
@@ -767,7 +877,7 @@ fn handle_conn(mut stream: TcpStream, ctx: Arc<NodeCtx>) {
         match read_request(&mut stream, &mut carry) {
             ParseReq::Eof => break,
             ParseReq::Error(code, msg) => {
-                write_json_resp(&mut stream, code, &json!({"ok": false, "error": msg}), true);
+                write_json_resp(&mut stream, code, &json!({"ok": false, "error": msg}), true, false);
                 break;
             }
             ParseReq::Ok {
@@ -776,8 +886,10 @@ fn handle_conn(mut stream: TcpStream, ctx: Arc<NodeCtx>) {
                 close,
                 body,
             } => {
-                let (status, resp) = route(&ctx, &method, &target, &body);
-                write_json_resp(&mut stream, status, &resp, close);
+                let head_only = method == "HEAD";
+                let effective = if head_only { "GET" } else { method.as_str() };
+                let (status, resp) = route(&ctx, effective, &target, &body);
+                write_json_resp(&mut stream, status, &resp, close, head_only);
                 if close {
                     break;
                 }
@@ -834,7 +946,7 @@ fn main() {
         detect_simd_tier().as_str()
     );
 
-    let (tx, rx) = mpsc::channel::<TcpStream>();
+    let (tx, rx) = mpsc::sync_channel::<TcpStream>(MAX_CONN_QUEUE);
     let rx = Arc::new(Mutex::new(rx));
     for _ in 0..WORKERS {
         let rx_c = Arc::clone(&rx);
@@ -847,6 +959,39 @@ fn main() {
     }
 
     for stream in listener.incoming().flatten() {
-        let _ = tx.send(stream);
+        if let Err(TrySendError::Full(mut rejected) | TrySendError::Disconnected(mut rejected)) =
+            tx.try_send(stream)
+        {
+            let _ = rejected.write_all(
+                b"HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 33\r\nConnection: close\r\n\r\n{\"ok\":false,\"error\":\"server_busy\"}",
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn path_traversal_and_50k_pii_fuzz_never_panic() {
+        assert!(is_safe_path("/health"));
+        assert!(is_safe_path("/blocks?limit=20"));
+        assert!(!is_safe_path("/../etc/passwd"));
+        assert!(!is_safe_path("/%2e%2e/secret"));
+        assert!(!is_safe_path("/foo\\bar"));
+
+        let mut rng: u64 = 0x517C_C1B7_2026_u64;
+        for i in 0..50_000u32 {
+            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let s = match (rng >> 8) % 4 {
+                0 => format!("mailto:user{i}@example.org"),
+                1 => format!("@agent{i}:matrix.dakaphx.cloud"),
+                2 => format!("/..%2f{i}"),
+                _ => format!("{}{i}", concat!("-----BEGIN ", "RSA PRIVATE KEY-----")),
+            };
+            let _ = is_safe_path(&s);
+            let _ = contains_pii_or_secret(&Value::String(s), "fuzz");
+        }
     }
 }

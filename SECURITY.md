@@ -4,19 +4,19 @@
 
 | Version | Supported |
 |---|---|
-| `1.0.x` | Yes |
+| `1.0.x` (`schrodinger-mesh`) | Yes |
 
-## Security Model & Proof Scope
+## Security Architecture
 
-- **Localhost-Only Verification:** `before-after-proof` and `redteam-36` execute solely against local loopback (`127.0.0.1`) or operator-owned validator endpoints configured via `SCHRODINGER_VALIDATORS`. Never run exploit probes against third-party hosts without explicit written authorization.
-- **Hardened Validator Defaults:** `schrodinger-node` enforces `256 KiB` maximum request bodies (`413`), rejects conflicting `Content-Length` + `Transfer-Encoding` headers (`400 smuggling_te_cl_conflict`), blocks PEM private keys and PII payloads (`422`), and uses constant-time `ct_eq_bytes` comparisons.
-- **Container Hardening:** `deploy/vps-validators/docker-compose.yml` configures `read_only: true`, `cap_drop: ALL`, `no-new-privileges: true`, `64m` RAM limit, and non-root UID `10001`.
-- **Pre-Publish Scrub Gate:** Run `powershell -File .\tools\secret-scrub-check.ps1` before committing or pushing to ensure zero credentials, private keys, or personal identifiers exist in files or commit history.
+- **Memory Safety & Constant-Time Cryptography:** `#![forbid(unsafe_code)]` across workspace crates; hybrid FIPS 203 `ML-KEM-768 + X25519`, FIPS 204 `ML-DSA-65 + Ed25519`, and constant-time equality barriers (`CWE-208`).
+- **Pre-Parse HTTP Hardening:** `schrodinger-node` enforces `5s` Slowloris deadlines (`408`), `128`-slot bounded queue (`503`), `32 KiB` / `64` header caps (`431`), `256 KiB` body cap (`413`), strict traversal/method checks (`400`/`405`), TE+CL / duplicate-CL smuggling rejection (`400`), and strict CSP/XFO headers.
+- **Zero-PII Scanner:** Linear $O(n)$ token/email/PEM scanner catches raw emails, `mailto:` URIs, private key headers, and API token patterns with `HTTP 422` (`pii_or_secret_rejected`).
+- **Live Adversarial Proof Suite:** Verified continuously via `crates/before-after-proof` (`P1`–`P12`) and `50,000`-iteration fuzz property tests.
 
 ## Reporting a Vulnerability
 
-Please report vulnerabilities privately through GitHub Security Advisories:
+Please report security issues privately through GitHub Security Advisories:
 
 - `https://github.com/DakaPhoenix/schrodinger-mesh/security/advisories/new`
 
-Do not open public issues for unpatched vulnerabilities or submit live credentials or private keys.
+Do not open public issues for unpatched vulnerabilities or include live tokens, private keys, or personal data in bug reports.

@@ -501,3 +501,9 @@ th {
   justify-content: space-between;
   gap: 12px;
 }
+
+.mt10 { margin-top: 10px; }
+.mt16 { margin-top: 16px; }
+.mt18 { margin-top: 18px; }
+.mt20 { margin-top: 20px; }
+.mt28 { margin-top: 28px; }

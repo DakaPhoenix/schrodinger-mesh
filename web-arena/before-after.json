@@ -1,8 +1,8 @@
 {
   "allPassed": true,
-  "generatedAt": "2026-12-11T23:35:55.000Z",
+  "generatedAt": "2026-12-12T00:10:14.000Z",
   "hostPlatform": "windows-x86_64",
-  "passed": 10,
+  "passed": 12,
   "proofs": [
     {
       "cwe": "CWE-400 / CWE-770",
@@ -12,7 +12,7 @@
       "legacy": {
         "accepted": true,
         "httpStatus": 200,
-        "latencyUs": 182773,
+        "latencyUs": 147894,
         "payloadBytes": 286720,
         "validatorId": "legacy-node-validator"
       },
@@ -20,7 +20,7 @@
       "rust": {
         "error": "payload_too_large",
         "httpStatus": 413,
-        "latencyUs": 5302,
+        "latencyUs": 1452,
         "payloadBytes": 286720
       },
       "title": "Payload DoS Cap (280 KB POST /validate-and-sign)"
@@ -32,7 +32,7 @@
       "id": "P2",
       "legacy": {
         "chunkedHttpStatus": 200,
-        "latencyUs": 5102,
+        "latencyUs": 2255,
         "teClBodyLen": 0,
         "teClHttpStatus": 400,
         "teClStructuredError": false
@@ -41,7 +41,7 @@
       "rust": {
         "chunkedError": "chunked_request_unsupported",
         "chunkedHttpStatus": 400,
-        "latencyUs": 2232,
+        "latencyUs": 874,
         "teClError": "smuggling_te_cl_conflict",
         "teClHttpStatus": 400
       },
@@ -49,29 +49,29 @@
     },
     {
       "cwe": "CWE-208",
-      "delta": "Rust ct_eq_bytes inline asm barrier achieved 1.058x early/late variance ratio and 3.69 us per 500-call batch (< 1.5x and < 50 us)",
-      "evidence": "50 paired samples: earlyMeanNs=3706, lateMeanNs=3690, ratio=1.058x, meanUs=3.69 us",
+      "delta": "Rust ct_eq_bytes inline asm barrier achieved 1.022x early/late variance ratio and 4.49 us per 500-call batch (< 1.5x and < 50 us)",
+      "evidence": "50 paired samples: earlyMeanNs=4470, lateMeanNs=4514, ratio=1.022x, meanUs=4.49 us",
       "id": "P3",
       "legacy": {
         "constantTimeBarrier": false,
-        "healthMaxUs": 7787,
-        "healthMeanUs": 1963,
-        "healthMinUs": 857,
+        "healthMaxUs": 1943,
+        "healthMeanUs": 1282,
+        "healthMinUs": 891,
         "samples": 50
       },
       "passed": true,
       "rust": {
-        "earlyMeanNs": 3706,
-        "earlyMedianNs": 3600,
+        "earlyMeanNs": 4470,
+        "earlyMedianNs": 4500,
         "iterationsPerSample": 250,
-        "lateMeanNs": 3690,
-        "lateMedianNs": 3400,
-        "meanUs": "3.69",
-        "overallMeanNs": 3698,
+        "lateMeanNs": 4514,
+        "lateMedianNs": 4600,
+        "meanUs": "4.49",
+        "overallMeanNs": 4492,
         "passed": true,
         "samples": 50,
-        "varianceRatio": "1.058",
-        "varianceRatioMilli": 1058
+        "varianceRatio": "1.022",
+        "varianceRatioMilli": 1022
       },
       "title": "Constant-Time Verification Telemetry (50 Samples)"
     },
@@ -101,19 +101,19 @@
     },
     {
       "cwe": "CWE-294 / CWE-400",
-      "delta": "Legacy returned HTTP 404 (no active trap); Rust collapsed probe to TARPIT_SEALED (kleene=-1) in 227 us (< 1000 us)",
-      "evidence": "Legacy HTTP 404 vs Rust HTTP 200 TARPIT_SEALED in 227 us (Ed25519 receipt verified=true)",
+      "delta": "Legacy returned HTTP 404 (no active trap); Rust collapsed probe to TARPIT_SEALED (kleene=-1) in 185 us (< 1000 us)",
+      "evidence": "Legacy HTTP 404 vs Rust HTTP 200 TARPIT_SEALED in 185 us (Ed25519 receipt verified=true)",
       "id": "P5",
       "legacy": {
         "error": "not_found",
         "httpStatus": 404,
-        "latencyUs": 2881
+        "latencyUs": 1399
       },
       "passed": true,
       "rust": {
         "httpStatus": 200,
         "kleene": -1,
-        "latencyUs": 227,
+        "latencyUs": 185,
         "sigVerified": true,
         "state": "TARPIT_SEALED"
       },
@@ -121,35 +121,35 @@
     },
     {
       "cwe": "RESOURCE-FOOTPRINT",
-      "delta": "Rust binary 906752 bytes vs Node binary 99791176 bytes; live RSS 6729728 bytes vs Node 70479872 bytes",
-      "evidence": "rustBin=906752B nodeBin=99791176B+script=17889B; rustRss=6729728B vs nodeRss=70479872B",
+      "delta": "Rust binary 911872 bytes vs Node binary 99791176 bytes; live RSS 6725632 bytes vs Node 72953856 bytes",
+      "evidence": "rustBin=911872B nodeBin=99791176B+script=17889B; rustRss=6725632B vs nodeRss=72953856B",
       "id": "P6",
       "legacy": {
         "nodeBinaryBytes": 99791176,
-        "rssBytes": 70479872,
+        "rssBytes": 72953856,
         "scriptBytes": 17889
       },
       "passed": true,
       "rust": {
-        "binaryBytes": 906752,
-        "rssBytes": 6729728
+        "binaryBytes": 911872,
+        "rssBytes": 6725632
       },
       "title": "Binary & Process Memory Footprint (Node Runtime vs Native Rust)"
     },
     {
       "cwe": "CWE-1333",
-      "delta": "Legacy EMAIL_RE regex scan took 62274 us vs Rust linear byte scan 1763 us on adversarial 5202-byte repeating-dot payload",
-      "evidence": "Repeating-dot payload (5202 B) -> Legacy HTTP 400 (62274 us) vs Rust HTTP 422 (1763 us)",
+      "delta": "Legacy EMAIL_RE regex scan took 45881 us vs Rust linear byte scan 1191 us on adversarial 5202-byte repeating-dot payload",
+      "evidence": "Repeating-dot payload (5202 B) -> Legacy HTTP 400 (45881 us) vs Rust HTTP 422 (1191 us)",
       "id": "P7",
       "legacy": {
         "httpStatus": 400,
-        "latencyUs": 62274,
+        "latencyUs": 45881,
         "regexEngine": "V8 backtracking RegExp (EMAIL_RE)"
       },
       "passed": true,
       "rust": {
         "httpStatus": 422,
-        "latencyUs": 1763,
+        "latencyUs": 1191,
         "scanner": "Linear O(n) UTF-8 token scan"
       },
       "title": "Polynomial Regex Backtracking ReDoS (CWE-1333)"
@@ -157,7 +157,7 @@
     {
       "cwe": "CWE-674",
       "delta": "Legacy parsed/recursed all 200 nested arrays without limit (missing_block_header); Rust halted deterministically at parser depth limit 128 with HTTP 400 (invalid_json_body)",
-      "evidence": "200-deep JSON -> Legacy error=missing_block_header (unbounded parse) vs Rust HTTP 400 invalid_json_body (914 us)",
+      "evidence": "200-deep JSON -> Legacy error=missing_block_header (unbounded parse) vs Rust HTTP 400 invalid_json_body (689 us)",
       "id": "P8",
       "legacy": {
         "depthLimitEnforced": false,
@@ -169,7 +169,7 @@
         "depthLimit": 128,
         "error": "invalid_json_body",
         "httpStatus": 400,
-        "latencyUs": 914
+        "latencyUs": 689
       },
       "title": "Unbounded JSON Recursion Depth DoS (200 Levels)"
     },
@@ -185,7 +185,7 @@
       "passed": true,
       "rust": {
         "headerFloodStatus": 431,
-        "latencyUs": 1036,
+        "latencyUs": 1072,
         "piiError": "pii_or_secret_rejected",
         "piiHttpStatus": 422
       },
@@ -203,23 +203,59 @@
       "passed": true,
       "rust": {
         "dupClHttpStatus": 400,
-        "latencyUs": 595,
+        "latencyUs": 794,
         "overflowClHttpStatus": 413
       },
       "title": "Duplicate Content-Length Smuggling & usize::MAX Overflow"
+    },
+    {
+      "cwe": "CWE-400 / CWE-22 / CWE-693",
+      "delta": "Legacy lacks X-Frame-Options/CSP; Rust enforced 5s Slowloris deadline (HTTP 408 in 5013ms), blocked TRACE (405), traversal (400), and strict headers",
+      "evidence": "TRACE->405, /../etc/passwd->400, Slowloris->408 in 5013ms, XFO+CSP=true",
+      "id": "P11",
+      "legacy": {
+        "hasSecurityHeaders": false,
+        "slowloris5sDeadline": false
+      },
+      "passed": true,
+      "rust": {
+        "hasStrictHeaders": true,
+        "slowlorisMs": 5013,
+        "slowlorisStatus": 408,
+        "traceStatus": 405,
+        "traversalStatus": 400
+      },
+      "title": "Slowloris Deadline (408), Method/Traversal Guards & Security Headers"
+    },
+    {
+      "cwe": "CWE-20 / CWE-120",
+      "delta": "Rust parsed/rejected 50000 mutated adversarial JSON/UTF-8 inputs (29942 malformed caught) in 144674 us with 0 panics",
+      "evidence": "50000 fuzz iterations completed in 144674 us (29942 malformed rejected, panics=0)",
+      "id": "P12",
+      "legacy": {
+        "deterministicFuzzGate": false
+      },
+      "passed": true,
+      "rust": {
+        "elapsedUs": 144674,
+        "iterations": 50000,
+        "malformedRejected": 29942,
+        "panics": 0
+      },
+      "title": "50,000-Iteration Adversarial Parser Fuzz Marathon"
     }
   ],
   "schema": "schrodinger-before-after-proof-v1",
   "signature": {
     "algorithm": "Ed25519",
-    "mlDsaPubKeyB64": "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",
-    "payloadSha256": "188c858627383e1f9ce7786f05924449957cad0cbd0515b08d7a32350c829487",
+    "mlDsaPubKeyB64": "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",
+    "payloadSha256": "5c94f20b19cec09515e9dcae7a00f715e2a55c8b6eaa93b53e759d1ca32057a9",
     "pqAlgorithm": "ML-DSA-65",
-    "pqSignatureB64": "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",
-    "pubKeyFingerprint": "e9f2609ead78a5a3cea1f3c6c86723ec691f5340a733beda32ec10edb7534c65",
-    "publicKeySpkiB64": "MCowBQYDK2VwAyEA4NDfBbDN0/sbne92qHY7OefnkG4XctG7s1T4bKllboo=",
+    "pqSignatureB64": "l1+XlhylkgVkf3Bmn402oC3N6iS8QEEQIFARx6CDS3LAhPwnDVT33lHLXJtHEYSq0ABJHzpvNpKhhw2YIAehNaX1+ei8sTn7c5ZqOLFIiL05AfHFjLUm+2OL8G9UuoFfbo9cNKjfHD27Auvtc2gUMH+4hVtmlyCsS8jzGh/GfTjIgDhBE666P2s1YQhvOh2EG8zhy+mmaCzMhQXWmOWQn2YqIX+gd3QtDsY/RJfMBeT5Y6fCA+VFvkqALR3LXWbXAUMzWHQoM0Pj0VjpGv1QlgL8dTxF47R1RnCfD7uD29dzhatDcSLT5txVzToJ7WLruOQ7EOpIGRrBGDQWz3Qwtr1TD4FYZo+Fv8cBswcfaTAfggyj4pazWBn2GYdDuFIL3v+m6dDGPN4V8C8Y1GyCm3FgkPxovw6XnKjNRJuD6q2FVG0nlyzbslBv8gepagg7NWPq5d8BLBZ6Zu3Unf5FIwOMI1w9jQjYsMJEZ27QTYlEu41od4XoAx8ho48CcGjc2xo97mSOX3we3ieMNJ5hBjjJeDdHaFcdvwLS1WxBSJrt92I5bZLa6MjA9S8LNQY4mpT2P54y++6QtZs0OWDn3l86icltGQs1ZdLjL9o/vTbfuRBKbEXueBEcvU/O4xfzUnA/uEB6W7rUP0F27HMAn0cQYrB4LGVbd4Vy73Na7oYWvd3kuJrbTJ9g0iE5/8rQ7emnc8uCZpDW3qgOKsGU+FzU/tYc3xnW82VbFMTvJ6FOcHUeupNp65Vep+Fpac5OaQjO9I4azcm0EgF04hCygJZ8br2t+Jqm45vQYp21N977PEW+vrEEnoNz1GEoT5C7DRsy8kruljVf0KsGO1qj9ZNeTd3hMU8xxxRnHYbDFpIuV8ba3cvhM63yKIZr1lDCEHd6kQGrvd/q6kKROQS4OluTizyscqppVFY5KxCf5Nx91IW32fUgg1N65UVRfLmk1RNlnftKRg+63VhQ3vCe191U0sZySDwYTvhD+f725FTThMnbCp/32Ck4zB/gnjCyj7RvmNO9jf7mCh9FNhb2A7X9BbmNeIrII93ZHSUb/IpmIE75jxsML0QX/RZlO5oMttLFSnJFzoV6vh6div9SyDoMJtUTdfA9MTugFw74IxxZPXyvYYYhu4xlSxm+HOq4ws7Uey0rjFTm0ZflSAUC+5T3LxJoUC1A4qAFfMRZu5UllJhEqRZme49UjEtciBoZj7t74llI5ZPo+8fbb5e3oWkje4x2Lg1IMyn7ApaM7iHHbpvBHdjywfDFV8IMEEA2TENjwTF4QKg8hdkmFeRcVsh/iMGs4zNo612gCSkGj/myxEdfoATiDowxlISc3uwcnkZ02nSyiWBa36E9Gvu1F/6GpCtoFT3MrRfIpzPqLBwA6VKtunyPGexjq7CGEqaRT56dpWFeHjyqRQ7iNZl4yDIr70zm9rMwsyjS5Sle8dqwNyiYFMo8xMEfmvLqI5vhhMnMFZXTVqzq5D5Jxs1Qm1+MtPhml2OHD3BuI6Tt7ELr+Wk0kOEli50E7C/uEU5pIMoTx/NzgvT6I1Z4UQYg+JkmUvz2LtL1wX0QGyQFhJnRwP8yRZewrxo6jkDzkVjpQvc0xJ+Qf7+filxy8Whrolw33ModGZp8P9qYKHAf6Dx3iBVpneJXby51cZE34lz/7/iwepJGAPe9h0ZL9nfLRaK/sKYDHq4kua1DcUnoN/YORsDZYTUSXvnF1dt7+x4obDHR0q+zTDdFnEwQEXIvajnGM8RlGCZb6bE0tE8m4dxfqHhxdk70TT2hQCpWl5FOmY/DAnvo7hOdbJRbspyEgJtFx0AfA/eW626scKVyJFxJhkH2TN+jK0/iQGb2smKg1PTZ5tOz5+IBZ8BODrNfRws7MZwbJReop0YB5N5vvnE1pdsr0b7Fb0kGSOUnp9tdMJQCZPAxWIeQ1pRAHF+tnEfOzLHK19Uec8LqMWH40W6ahtHhwOVci/IZs9JESyyys+vl68/TNd059zWKV4HT8cYb9oOcKFCpbiZ6UQXPR6Q1vsuKhiJnSWd/sHupgExRJbeuwkvaClp5R0n7j7WLbttRV1kZYBPp5Mr8mVpktJhMBLLTy5ZqsZgFlVJwZyXsGVYMHicUX33cO4nhP4vD9EhTAkboFxr9WbRyESRrAIqhCIrWxvmXoXSiEfrH/yBckkM3hq1FPWxreVI1onBhXDlEHrUoIhy7ue4FJvQz6ID30ZHA363x2dBnCZA1NawgugLy1OHmwYz2CQXbzBISiBdAfNuPK/7llZqWJiVfM0CJ2K4v/HtmruAa5YEQYwmmTpbbahrcHVGa81Vp0U6b0HsWMAxeNI0L3ABzng0BirJ93cGr2u9flNJSeiKWftGq5qVqXvXmqN3CIU8f/hv3G+lnLWb6smws74ekNHPaH/mDpYw4omE+Kn4JETz+uIsmciywpZ2yS0Vt/2lDnRXGxvgGRmIv+FCW0+I7YNmXP9DnQdBulA9hodB63JxDjQVmx/FvfBfrqrQ7Gj4sUHUB5Iz3gVrmC/DB25WkgbcImEplAVo7OA/20qOjMK8mTNq/3We+Y2ma8ncCJUMaTNuel3WrM7LGW2AWJSuXttA5piHi8OBEFEtYkc/vg2/AmA1ZxRHmLRs+QTf6qsV9nrrURmH5hvzKmzIdKpmnyhJhr8ejWZRCU+fAOjfXLLaRcJB100lLPTtUwi3NZa/sS538LLdk8PNqr8EcjCayW+DJSxUMAtcP43Yd6Pm3YoweOhDcst9L7/zdoxAIO8ChTTLaiv1yeiPgHuRGrgVzeUDgoSzPwNV15Tk6L6B3m/kciGPPFnoz4VZno4htBsRYPTVZvWgkGB+kfY1F6zDJeuFA1Ct6mALKe95mUT3fipKGzsFdMbY8Zhach/2MrvedVYDK6g5zNEuVmGgd7qM9T2ysODCrhvIrIUeDHXNo+8Ro96ZzXwr6Eb1VDgarq9cNE5xcMQ2yvXIWjH7lPpJMJdL83R2IYZRm0RRYsWqaJhRm6cJ4fYzE2v0l0vZyGYG7sk8KO9q1angRxq1mYq7TCK5am6utOAeS7ukE/yviYjAGDPQX5wnbS+/TGNr+bBaIlT5PPXZ/965qJ6VqTtloHcpt/0kIDd9FOa7pWJD6ilL+yjkKyh9usd4V8GMHMeRcwqEW7VuIJj7CtbkJKI2l95tLtvmeU2tewg6udh/UnhT0Xl46oH1weugdsUZ0l0D8orDmhSQuRASyC5fZN8kiJKmAqAGylzKPsrSfYit15gTywRpehQ+twb6Wx/HQ0YfmtpXjZ+fIqonRoif5L6UZIDCXrMUllL2bHMtxkKTTkI8mUCPupQYUPQc9/+P0fKwG9VWaX9LuE5Od73lPIkLIgF0sOGVyzLLxZBFydUHf/2ZV1UcM87zeuEr6o08d9pw2nARxNkXpspugwqxW9M1PHmPB4OdgxCPawsJdtGvgw3GQWt3TZkcYymloYr99WTvilZpbA5epvMrpJpj4eBrE12eSw6dXuEhBWWNMDfHfMZsT5ir6kXgwMFP0hxCGsB4hr1LqAlNKYO2IKuRLLcB9/I0XgsYdnezfK5S3TbfYcYS4S05BDBl+GL5JwrOwc9/jqhjJ71gb/MrCqDZhhFeYgSGXTjEKaah9r2AOH41Xz5BJ6pyylR1N495mJisb6U9Xl7DOnGXW2cB7tLOrEnW4xCEuIiTKGjHxotLWSCa9QMLhmSA8Jmk8u8xoQQEUwGyJhdVNwkXPeK+EDSjPlufrITWSdaHVxrqwts00qT+qlYpJRKvi+oyUVAOGAs5ZoZ8ii8anO8vcFnDlrE1Xe7okDSZ33RcmMYiIY6xgGRigz7nxSLZuDbC1wSTJOLXrkBcCJQLBBdTIknqGPZ2u5uitl2tHpNH2KiaFikAHyXLoxqodd1J+IkP3Js669w2fj713eREdzpQYmE0oNq0I6/KEN14Gnlk89ZzQs0VvUrIgde1Hp4qs9IksvLyCZdG2azvL8sSHbh85+3ddsPkfIm5niy0Fv48fvTMFh3BjdpbpLAOIKBYWxdcLLSDtE/FJyD2GI/442oAFWoUFx3Lyt3dVfUCNOoxeIl12tXymKk4QvdKRJ5noa2FKeECqwkq0/XIRKvs2VkcjjpDu0R16U/vVNu6f+J/5i8YjikmTf0wcnohcmNd/TFUhYC5zmBgEBFsZh7mjuQ4b6wV+OYdqgAPPkvfmxx9ZShzTrGKpxjpUNVsJ4flqkLKMVpKjBjaqwFKU7rePB/ub9B3qjfflotJwV2JOMl4TkEmQbnVn6nWAEGNcpY9tU2xnDNrfI7mFOtNptkuttLBuxhAlrWL8/OXTXxasTVMiR3Wx9hhfYoSf1ff8K2qwuLvZ9g9UdupBTj9CVZMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQ0UGBoe",
+    "pubKeyFingerprint": "25d94f6c98b3300ac168503edaf576deb1fe7e0c2c51d58da7c296b7c1c73d24",
+    "publicKeySpkiB64": "MCowBQYDK2VwAyEApCpeuEdwiIlyTkwHOLQ8NrZ55DE+AOCurPhoaq51tGo=",
     "selfVerified": true,
-    "signatureB64": "1ndr+q2+UaQ96LdI2wIMLVCfYoUkmXKE6aSc/fM9H2bhMhOEJCTpp73Gtc8xWQ9EK/m0EnCT84QsrYEoIPe8AA=="
+    "signatureB64": "dKj9rQ7SEZyylOZKTjEZwl/9huwH1U04IVICVVopk1NndH1R5yxjx41cU/JOrT/6K3kxda0kR9ZBddhZF01ADg=="
   },
   "simdTier": "x86_64-avx512",
   "summary": {
@@ -229,16 +265,16 @@
     "p2LegacyChunkedStatus": 200,
     "p2LegacyTeClStatus": 400,
     "p2RustTeClStatus": 400,
-    "p3MeanUs": "3.69",
-    "p3VarianceRatio": "1.058",
+    "p3MeanUs": "4.49",
+    "p3VarianceRatio": "1.022",
     "p4RustPqAlgorithm": "ML-DSA-65",
     "p5LegacyStatus": 404,
-    "p5RustLatencyUs": 227,
+    "p5RustLatencyUs": 185,
     "p5RustStatus": 200,
-    "p6LegacyRssBytes": 70479872,
+    "p6LegacyRssBytes": 72953856,
     "p6NodeBinaryBytes": 99791176,
-    "p6RustBinaryBytes": 906752,
-    "p6RustRssBytes": 6729728
+    "p6RustBinaryBytes": 911872,
+    "p6RustRssBytes": 6725632
   },
-  "total": 10
+  "total": 12
 }

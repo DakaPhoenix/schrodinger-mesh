@@ -55,7 +55,7 @@ pub fn build_merkle_root(leaf_hashes: &[String]) -> Result<String, String> {
     }
     let mut cur = leaf_hashes.to_vec();
     while cur.len() > 1 {
-        let mut next = Vec::with_capacity((cur.len() + 1) / 2);
+        let mut next = Vec::with_capacity(cur.len().div_ceil(2));
         let mut i = 0;
         while i < cur.len() {
             let l = &cur[i];
@@ -82,7 +82,7 @@ pub fn build_merkle_proof(leaf_hashes: &[String], index: usize) -> Result<(Strin
     let mut cur = leaf_hashes.to_vec();
     let mut steps = Vec::new();
     while cur.len() > 1 {
-        let mut next = Vec::with_capacity((cur.len() + 1) / 2);
+        let mut next = Vec::with_capacity(cur.len().div_ceil(2));
         let mut i = 0;
         while i < cur.len() {
             let l = &cur[i];
@@ -340,11 +340,11 @@ pub fn hex_encode(bytes: &[u8]) -> String {
 
 pub fn hex_decode(hex: &str) -> Result<Vec<u8>, String> {
     let b = hex.as_bytes();
-    if b.len() % 2 != 0 {
+    if !b.len().is_multiple_of(2) {
         return Err("odd hex length".to_string());
     }
     let mut out = Vec::with_capacity(b.len() / 2);
-    for pair in b.chunks_exact(2) {
+    for pair in b.as_chunks::<2>().0 {
         let s = std::str::from_utf8(pair).map_err(|_| "utf8 hex".to_string())?;
         let v = u8::from_str_radix(s, 16).map_err(|_| format!("bad hex '{s}'"))?;
         out.push(v);

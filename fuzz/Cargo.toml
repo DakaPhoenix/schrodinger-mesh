@@ -1,0 +1,25 @@
+[package]
+name = "schrodinger-mesh-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1"
+
+[dependencies.pq-crypto]
+path = "../crates/pq-crypto"
+
+[dependencies.radix-kernel]
+path = "../crates/radix-kernel"
+
+[[bin]]
+name = "fuzz_node_http"
+path = "fuzz_targets/fuzz_node_http.rs"
+test = false
+doc = false
+bench = false

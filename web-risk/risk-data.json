@@ -414,6 +414,22 @@
       "finding": "Validator TCP parser capped HTTP headers at 64 KiB, allowing 40 KiB header floods through when first added to Proof P9.",
       "fix": "Tightened MAX_HEADER_BYTES from 64 KiB to 32 KiB so oversized header floods terminate pre-dispatch with HTTP 431 headers_too_large.",
       "verification": "Caught by live Proof P9 adversarial harness and re-verified after rebuild."
+    },
+    {
+      "id": "SELF-09",
+      "cwe": "CWE-400 / CWE-22",
+      "target": "daka-beeper/src/server.rs & schrodinger-node/src/main.rs",
+      "finding": "Long-lived TCP reads lacked a hard total-request wall-clock deadline, bounded accept queue, method allowlist, and rate limiter.",
+      "fix": "Enforced 5s Slowloris deadline (408 request_timeout), 128-slot sync_channel queue (503 server_busy), sliding-window rate limiter (429), traversal sanitizer (400), and method allowlist (405).",
+      "verification": "Proved live in Proof P11 (Slowloris 408, TRACE 405, /../etc/passwd 400) and live :23374 rate-limit tests."
+    },
+    {
+      "id": "SELF-10",
+      "cwe": "CWE-79 / CWE-306 / CWE-918",
+      "target": "beeper2 (:23374), Worker Relay & risk.dakaphx.cloud",
+      "finding": "Local dashboard used inline script/style CSP, local APIs lacked optional constant-time Bearer/cookie auth + pinned extension IDs, and Matrix URL resolver lacked explicit metadata SSRF blocking.",
+      "fix": "Extracted external /app.js & /app.css under strict zero-inline CSP, enabled DAKA_LOCAL_API_TOKEN + DAKA_ALLOWED_EXTENSION_IDS pinning, blocked 169.254.169.254/0.0.0.0/fe80::1 SSRF, provisioned Worker RELAY_SHARED_TOKEN, and passed 50k fuzz gates.",
+      "verification": "Verified in Proof P12 (50k fuzz, 0 panics), cargo clippy -D warnings (0 warnings), and live HTTPS strict-CSP probes."
     }
   ]
 }

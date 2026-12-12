@@ -1,0 +1,36 @@
+name: Security CI
+
+on:
+  push:
+    branches: [ main, release-v1 ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  workspace-clippy-test-proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Clippy Workspace (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Release Workspace Tests (includes 50k PII/Path fuzz suite)
+        run: cargo test --workspace --release
+      - name: Build Validator & Run P1-P12 Live Proofs
+        run: |
+          cargo build --release -p schrodinger-node
+          cargo run --release -p before-after-proof -- --out web-arena/before-after.json --md-out web-arena/before-after-report.md
+      - name: Check Web Risk Zero Inline Scripts
+        run: |
+          node --check web-risk/risk.js
+          ! grep -rnE "<script[^>]*(src=|>)[^<]" web-risk/index.html | grep -v "src=\"./risk.js"
+
+  rustsec-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

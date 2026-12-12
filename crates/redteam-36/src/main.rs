@@ -251,7 +251,7 @@ fn run_36_checks(validators: &[String]) -> Vec<CheckRecord> {
         let _ = http_json(primary, "POST", "/schrodinger/collapse", Some(&p1));
         let (st, v2) = http_json(primary, "POST", "/schrodinger/collapse", Some(&p1)).unwrap_or((0, Value::Null));
         let ok = st == 200 && v2.get("kleene").and_then(|x| x.as_i64()) == Some(-1) && v2.get("state").and_then(|x| x.as_str()) == Some("TARPIT_SEALED");
-        (ok, if ok { "ATTACK_COLLAPSED_NEG1" } else { "FAIL" }, format!("Replay collapsed to kleene=-1 TARPIT_SEALED"))
+        (ok, if ok { "ATTACK_COLLAPSED_NEG1" } else { "FAIL" }, "Replay collapsed to kleene=-1 TARPIT_SEALED".to_string())
     });
     push_chk!("B16", "C: Post-Quantum & BFT", "BFT-EQUIV", "Byzantine Validator Split-Brain Equivocation", "Conflicting block hash at height 0 rejected HTTP 409", {
         let bogus_header = json!({"chainId": "daka-shield-private-v1", "height": 0, "prevBlockHash": GENESIS_PREV, "merkleRoot": GENESIS_PREV, "txCount": 0, "salt": "equiv-test"});
