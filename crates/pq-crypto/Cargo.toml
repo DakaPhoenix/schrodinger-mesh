@@ -6,7 +6,7 @@ description = "Standards-compliant NIST FIPS 203 ML-KEM-768 + X25519 hybrid KEM,
 
 [dependencies]
 base64 = "0.22"
-ed25519-dalek = { version = "2", features = ["pkcs8", "pem", "rand_core"] }
+ed25519-dalek = { version = "3", features = ["pkcs8", "pem", "rand_core"] }
 fips203 = "0.5"
 fips204 = "0.5"
 getrandom = "0.2"
